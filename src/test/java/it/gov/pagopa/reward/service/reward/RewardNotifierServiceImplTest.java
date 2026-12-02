@@ -2,6 +2,7 @@ package it.gov.pagopa.reward.service.reward;
 
 import it.gov.pagopa.common.reactive.kafka.exception.UncommittableError;
 import it.gov.pagopa.reward.dto.trx.RewardTransactionDTO;
+import it.gov.pagopa.reward.model.counters.RewardCounters;
 import it.gov.pagopa.reward.service.RewardErrorNotifierService;
 import it.gov.pagopa.reward.test.fakers.RewardTransactionDTOFaker;
 import org.junit.jupiter.api.Assertions;
@@ -76,6 +77,8 @@ class RewardNotifierServiceImplTest {
     @Test
     void notifyFallbackToErrorTopicError() {
         RewardTransactionDTO rewardTransactionDTO = RewardTransactionDTOFaker.mockInstance(1);
+        RewardCounters counters = new RewardCounters();
+
 
         Mockito.when(streamBridgeMock.send(Mockito.eq("trxProcessorOut-out-0"), Mockito.any()))
                 .thenReturn(false);

@@ -18,9 +18,12 @@ public class RewardTransactionDTOFaker {
     public static RewardTransactionDTO mockInstance(Integer bias) {
         TransactionDroolsDTO trx = TransactionDroolsDtoFaker.mockInstance(bias);
         String initiativeId = "INITIATIVEID%d".formatted(bias);
+        Reward reward = new Reward(initiativeId, "ORGID", trx.getEffectiveAmountCents() / 1000L);
+        Co
         trx.setRewards(Map.of(
-                initiativeId, new Reward(initiativeId, "ORGID", trx.getEffectiveAmountCents()/1000L)
+                initiativeId, reward
         ));
+        reward.getCounters().setInitiativeBudgetCents(200_00L);
         trx.setInitiatives(List.of(initiativeId));
         return mapper.apply(trx);
     }

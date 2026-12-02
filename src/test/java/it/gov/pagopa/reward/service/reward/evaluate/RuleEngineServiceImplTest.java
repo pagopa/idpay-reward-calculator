@@ -176,7 +176,9 @@ class RuleEngineServiceImplTest {
         trx.setOperationTypeTranscoded(OperationType.REFUND);
         RefundInfo refundInfo = new RefundInfo(List.of(TransactionProcessedFaker.mockInstance(1)), Map.of("Initiative1", new RefundInfo.PreviousReward("Initiative1", "OrganizationId1", 1_00L)));
         trx.setRefundInfo(refundInfo);
-        UserInitiativeCountersWrapper counters = new UserInitiativeCountersWrapper("userId", Map.of("Initiative1", new UserInitiativeCounters("userId", "Initiative1")));
+        UserInitiativeCounters userInitiativeCounters = new UserInitiativeCounters("userId", "Initiative1");
+        userInitiativeCounters.setBeneficiaryBudgetCents(100_00L);
+        UserInitiativeCountersWrapper counters = new UserInitiativeCountersWrapper("userId", Map.of("Initiative1", userInitiativeCounters));
 
         TransactionDroolsDTO rewardTrx = Mockito.mock(TransactionDroolsDTO.class);
         Mockito.when(transaction2TransactionDroolsMapper.apply(Mockito.same(trx))).thenReturn(rewardTrx);

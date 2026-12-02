@@ -3,6 +3,7 @@ package it.gov.pagopa.reward.service.lookup;
 import it.gov.pagopa.reward.connector.repository.primary.UserInitiativeCountersRepository;
 import it.gov.pagopa.reward.connector.repository.secondary.OnboardingFamiliesRepository;
 import it.gov.pagopa.reward.dto.build.InitiativeGeneralDTO;
+import it.gov.pagopa.reward.dto.wallet.BeneficiaryCounterRequestDTO;
 import it.gov.pagopa.reward.model.OnboardingFamilies;
 import it.gov.pagopa.reward.service.reward.RewardContextHolderService;
 import java.util.Comparator;
@@ -31,7 +32,7 @@ public class OnboardingOutcomeMediatorServiceImpl implements OnboardingOutcomeMe
   }
 
   @Override
-  public Mono<Void> processOnboardingOutcome(String initiativeId, String userId) {
+  public Mono<Void> processOnboardingOutcome(String initiativeId, String userId, BeneficiaryCounterRequestDTO countersRequest) {
     return rewardContextHolderService.getInitiativeConfig(initiativeId)
         .switchIfEmpty(Mono.error(new IllegalArgumentException(
             "Cannot find initiative having id %s".formatted(initiativeId))))
@@ -47,12 +48,12 @@ public class OnboardingOutcomeMediatorServiceImpl implements OnboardingOutcomeMe
                     return Mono.empty();
                   }
                   return userInitiativeCountersRepository.createIfNotExists(
-                          families.getFirst().getFamilyId(), bType, initiativeId)
+                          families.getFirst().getFamilyId(), bType, initiativeId, countersRequest.getBeneficiaryBudgetCents())
                       .then();
                 });
           } else {
             return userInitiativeCountersRepository.createIfNotExists(userId, bType,
-                    initiativeId)
+                    initiativeId, countersRequest.getBeneficiaryBudgetCents())
                 .then();
           }
         })

@@ -1,11 +1,14 @@
 package it.gov.pagopa.reward.service.lookup;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+
+import it.gov.pagopa.reward.dto.wallet.BeneficiaryCounterRequestDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,13 +48,13 @@ class OnboardingOutcomeMediatorServiceImplTest {
     InitiativeConfig cfg = InitiativeConfig.builder().beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.PF).build();
 
     when(rewardContextHolderService.getInitiativeConfig("I2")).thenReturn(Mono.just(cfg));
-    when(countersRepository.createIfNotExists("U2", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "I2"))
+    when(countersRepository.createIfNotExists("U2", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "I2", 100_00L))
         .thenReturn(Mono.just(UpdateResult.acknowledged(1, 0L, null)));
 
-    StepVerifier.create(sut.processOnboardingOutcome("I2", "U2"))
+    StepVerifier.create(sut.processOnboardingOutcome("I2", "U2", new BeneficiaryCounterRequestDTO(100_00L)))
         .verifyComplete();
 
-    verify(countersRepository).createIfNotExists("U2", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "I2");
+    verify(countersRepository).createIfNotExists("U2", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "I2", 100_00L);
   }
 
   @Test
@@ -64,23 +67,23 @@ class OnboardingOutcomeMediatorServiceImplTest {
     when(rewardContextHolderService.getInitiativeConfig("I4")).thenReturn(Mono.just(cfg));
     when(onboardingFamiliesRepository.findByMemberIdsInAndInitiativeId("U4", "I4"))
         .thenReturn(Flux.just(older, latest));
-    when(countersRepository.createIfNotExists("FAM_NEW", InitiativeGeneralDTO.BeneficiaryTypeEnum.NF, "I4"))
+    when(countersRepository.createIfNotExists("FAM_NEW", InitiativeGeneralDTO.BeneficiaryTypeEnum.NF, "I4", 100_00L))
         .thenReturn(Mono.just(UpdateResult.acknowledged(1, 0L, null)));
 
-    StepVerifier.create(sut.processOnboardingOutcome("I4", "U4"))
+    StepVerifier.create(sut.processOnboardingOutcome("I4", "U4", new BeneficiaryCounterRequestDTO(100_00L)))
         .verifyComplete();
 
-    verify(countersRepository).createIfNotExists("FAM_NEW", InitiativeGeneralDTO.BeneficiaryTypeEnum.NF, "I4");
+    verify(countersRepository).createIfNotExists("FAM_NEW", InitiativeGeneralDTO.BeneficiaryTypeEnum.NF, "I4", 100_00L);
   }
 
   @Test
   void shouldNotCreateCounterOnMissingInitiativeConfig() {
     when(rewardContextHolderService.getInitiativeConfig("I5")).thenReturn(Mono.empty());
 
-    StepVerifier.create(sut.processOnboardingOutcome("I5", "U5"))
+    StepVerifier.create(sut.processOnboardingOutcome("I5", "U5", new BeneficiaryCounterRequestDTO(100_00L)))
         .verifyComplete();
 
-    verify(countersRepository, never()).createIfNotExists(any(), any(), any());
+    verify(countersRepository, never()).createIfNotExists(any(), any(), any(), anyLong());
   }
 
   @Test
@@ -91,10 +94,10 @@ class OnboardingOutcomeMediatorServiceImplTest {
     when(onboardingFamiliesRepository.findByMemberIdsInAndInitiativeId("U6", "I6"))
         .thenReturn(Flux.empty());
 
-    StepVerifier.create(sut.processOnboardingOutcome("I6", "U6"))
+    StepVerifier.create(sut.processOnboardingOutcome("I6", "U6", new BeneficiaryCounterRequestDTO(100_00L)))
         .verifyComplete();
 
-    verify(countersRepository, never()).createIfNotExists(any(), any(), any());
+    verify(countersRepository, never()).createIfNotExists(any(), any(), any(), anyLong());
   }
 
   @Test
@@ -102,10 +105,10 @@ class OnboardingOutcomeMediatorServiceImplTest {
     InitiativeConfig cfg = InitiativeConfig.builder().beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.PF).build();
 
     when(rewardContextHolderService.getInitiativeConfig("I7")).thenReturn(Mono.just(cfg));
-    when(countersRepository.createIfNotExists("U7", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "I7"))
+    when(countersRepository.createIfNotExists("U7", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "I7", 100_00L))
         .thenReturn(Mono.error(new RuntimeException("boom")));
 
-    StepVerifier.create(sut.processOnboardingOutcome("I7", "U7"))
+    StepVerifier.create(sut.processOnboardingOutcome("I7", "U7", new BeneficiaryCounterRequestDTO(100_00L)))
         .verifyComplete();
   }
 }

@@ -77,6 +77,7 @@ class UserInitiativeCountersUpdateServiceImplTest {
         rewardContextHolderServiceMock.getInitiativeConfig(null); // useless, provided only to avoid to configure mock explicitly in each test only because this will not use it
     }
 
+    //TODO error
     @Test
     void testUpdateCountersWhenNeverInitiated() {
         //Given
@@ -219,9 +220,55 @@ class UserInitiativeCountersUpdateServiceImplTest {
         // Then
         assertEquals(30_00L, rewardMock.get("INITIATIVEID1").getAccruedRewardCents());
         assertTrue(rewardMock.get("INITIATIVEID1").isCapped());
-        assertEquals(50_00L, rewardTransactionDTO.getVoucherAmountCents());
+        assertEquals(70_00L, rewardTransactionDTO.getVoucherAmountCents());
         checkCounters(userInitiativeCounters, 21L, 50_00L, 140_00L);
         checkRewardCounters(rewardTransactionDTO.getRewards().get("INITIATIVEID1").getCounters(), 21L, true, 50_00L, 50_00L, 140_00L);
+    }
+
+    @Test
+    void testUpdateCountersCapsRewardToVoucherAmount() {
+        Reward reward = new Reward("INITIATIVEID1", "ORGANIZATION", 50_00L);
+        RewardTransactionDTO trx = RewardTransactionDTO.builder()
+                .userId("USERID")
+                .operationTypeTranscoded(OperationType.CHARGE)
+                .trxChargeDate(TRX_DATE)
+                .effectiveAmountCents(100_00L)
+                .voucherAmountCents(10_00L)
+                .rewards(Map.of("INITIATIVEID1", reward))
+                .id("TRXID")
+                .build();
+        UserInitiativeCounters counters = createInitiativeCounter("USERID", "INITIATIVEID1", 20L, 4000_00L, 40_00L);
+        UserInitiativeCountersWrapper wrapper = new UserInitiativeCountersWrapper("USERID", new HashMap<>(Map.of("INITIATIVEID1", counters)));
+
+        userInitiativeCountersUpdateService.update(wrapper, trx).block();
+
+        assertEquals(10_00L, reward.getAccruedRewardCents());
+        assertTrue(reward.isCapped());
+        assertFalse(counters.isExhaustedBudget());
+    }
+
+    @Test
+    void testUpdateCountersCapsRewardToRemainingInitiativeBudget() {
+        initiativeConfig.setProductTypeBudgetCents(Map.of("DTSC", 30_00L));
+        Reward reward = new Reward("INITIATIVEID1", "ORGANIZATION", 50_00L);
+        RewardTransactionDTO trx = RewardTransactionDTO.builder()
+                .userId("USERID")
+                .operationTypeTranscoded(OperationType.CHARGE)
+                .trxChargeDate(TRX_DATE)
+                .effectiveAmountCents(100_00L)
+                .productType("DTSC")
+                .voucherAmountCents(50_00L)
+                .rewards(Map.of("INITIATIVEID1", reward))
+                .id("TRXID")
+                .build();
+        UserInitiativeCounters counters = createInitiativeCounter("USERID", "INITIATIVEID1", 20L, 4000_00L, 9990_00L);
+        UserInitiativeCountersWrapper wrapper = new UserInitiativeCountersWrapper("USERID", new HashMap<>(Map.of("INITIATIVEID1", counters)));
+
+        userInitiativeCountersUpdateService.update(wrapper, trx).block();
+
+        assertEquals(10_00L, reward.getAccruedRewardCents());
+        assertTrue(reward.isCapped());
+        assertTrue(counters.isExhaustedBudget());
     }
 
     @Test
@@ -290,7 +337,9 @@ class UserInitiativeCountersUpdateServiceImplTest {
                 .id("TRXID").build();
 
         UserInitiativeCounters userInitiativeCounters1 = createInitiativeCounter(rewardTransactionDTO.getUserId(), "1", 20L, 4000_00L, 200_00L);
+        userInitiativeCounters1.setBeneficiaryBudgetCents(200_00L);
         UserInitiativeCounters userInitiativeCounters2 = createInitiativeCounter(rewardTransactionDTO.getUserId(), "2", 20L, 4000_00L, 200_00L);
+        userInitiativeCounters2.setBeneficiaryBudgetCents(200_00L);
 
         UserInitiativeCountersWrapper userInitiativeCountersWrapper = new UserInitiativeCountersWrapper(
                 "USERID",
@@ -350,6 +399,7 @@ class UserInitiativeCountersUpdateServiceImplTest {
         userInitiativeCounters1.setTrxNumber(trxNumber);
         userInitiativeCounters1.setTotalAmountCents(totalAmountCents);
         userInitiativeCounters1.setTotalRewardCents(totalRewardCents);
+        userInitiativeCounters1.setBeneficiaryBudgetCents(200_00L);
         return userInitiativeCounters1;
     }
 
@@ -398,6 +448,11 @@ class UserInitiativeCountersUpdateServiceImplTest {
                 .entityId("USERID")
                 .initiatives(new HashMap<>())
                 .build();
+
+        UserInitiativeCounters counter = new UserInitiativeCounters("USERID", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "INITIATIVEID1");
+        counter.setBeneficiaryBudgetCents(200_00L);
+
+        userInitiativeCountersWrapper.getInitiatives().put("INITIATIVEID1", counter);
         Map<String, Reward> rewardMock = Map.of("INITIATIVEID1", new Reward("INITIATIVEID1","ORGANIZATION", 50_00L, 50_00L, false, false));
         RewardTransactionDTO rewardTransactionDTO = RewardTransactionDTO.builder()
                 .userId("USERID")

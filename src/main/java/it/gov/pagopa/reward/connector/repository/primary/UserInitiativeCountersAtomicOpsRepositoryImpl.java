@@ -29,7 +29,7 @@ public class UserInitiativeCountersAtomicOpsRepositoryImpl implements UserInitia
     }
 
     @Override
-    public Mono<UpdateResult> createIfNotExists(String entityId, InitiativeGeneralDTO.BeneficiaryTypeEnum entityType, String initiativeId) {
+    public Mono<UpdateResult> createIfNotExists(String entityId, InitiativeGeneralDTO.BeneficiaryTypeEnum entityType, String initiativeId, Long beneficiaryBudgetCents) {
         String counterId = UserInitiativeCounters.buildId(entityId, initiativeId);
         return mongoTemplate
                     .upsert(
@@ -39,6 +39,7 @@ public class UserInitiativeCountersAtomicOpsRepositoryImpl implements UserInitia
                                     .set(UserInitiativeCounters.Fields.entityId, entityId)
                                     .setOnInsert(UserInitiativeCounters.Fields.entityType, entityType)
                                     .setOnInsert(UserInitiativeCounters.Fields.initiativeId, initiativeId)
+                                    .set(UserInitiativeCounters.Fields.beneficiaryBudgetCents, beneficiaryBudgetCents)
                                     .set(UserInitiativeCounters.Fields.version, 0L)
                                     .set(UserInitiativeCounters.Fields.exhaustedBudget, false)
                                     .set(UserInitiativeCounters.Fields.pendingTrx, null)

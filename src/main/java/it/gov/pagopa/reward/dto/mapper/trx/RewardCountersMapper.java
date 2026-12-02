@@ -22,6 +22,7 @@ public class RewardCountersMapper {
         rewardCounters.setTotalRewardCents(userInitiativeCounters.getTotalRewardCents());
         rewardCounters.setInitiativeBudgetCents(resolveAvailableBudgetCents(ruleEngineResult, initiativeConfig));
         rewardCounters.setTotalAmountCents(userInitiativeCounters.getTotalAmountCents());
+        rewardCounters.setInitiativeBudgetCents(userInitiativeCounters.getBeneficiaryBudgetCents());
 
         rewardCounters.setDailyCounters(extractInvolved(userInitiativeCounters.getDailyCounters(), RewardConstants.dayDateFormatter.format(ruleEngineResult.getTrxChargeDate())));
         rewardCounters.setWeeklyCounters(extractInvolved(userInitiativeCounters.getWeeklyCounters(), RewardConstants.weekDateFormatter.format(ruleEngineResult.getTrxChargeDate())));

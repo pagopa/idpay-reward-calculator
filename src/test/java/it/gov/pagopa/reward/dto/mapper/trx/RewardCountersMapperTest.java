@@ -40,6 +40,7 @@ class RewardCountersMapperTest {
     @Test
     void testVoucherBudgetIsReturnedWhenPresent() {
         UserInitiativeCounters userInitiativeCounters = new UserInitiativeCounters();
+        userInitiativeCounters.setBeneficiaryBudgetCents(200_00L);
         userInitiativeCounters.setDailyCounters(Map.of());
         userInitiativeCounters.setWeeklyCounters(Map.of());
         userInitiativeCounters.setMonthlyCounters(Map.of());

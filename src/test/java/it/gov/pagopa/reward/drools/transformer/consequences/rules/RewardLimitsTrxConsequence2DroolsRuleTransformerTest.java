@@ -191,6 +191,7 @@ class RewardLimitsTrxConsequence2DroolsRuleTransformerTest extends InitiativeTrx
         } else {
             UserInitiativeCountersWrapper counters = new UserInitiativeCountersWrapper("userId", new HashMap<>());
             counters.getInitiatives().put("initiativeId", UserInitiativeCounters.builder("userId", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF,"initiativeId")
+                    .beneficiaryBudgetCents(200_00L)
                     .dailyCounters(
                             new HashMap<>(Map.of(
                                     "2022-03-15", Counters.builder()

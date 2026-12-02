@@ -62,7 +62,11 @@ abstract class BaseTrxSynchronousOp {
                                                                Function<UserInitiativeCountersWrapper, Mono<RewardTransactionDTO>> evaluator) {
         return trxChecks
                 .flatMap(i2o -> counterRetriever.apply(i2o)
-                        .defaultIfEmpty(new UserInitiativeCounters(retrieveCounterEntityId(i2o.getFirst(),i2o.getSecond(),trxDTO), i2o.getFirst().getBeneficiaryType() ,initiativeId))
+                        .switchIfEmpty(Mono.error(new IllegalArgumentException()))
+//                        .switchIfEmpty(Mono.error(new InitiativeNotActiveException(
+//                                String.format(RewardConstants.ExceptionMessage.INITIATIVE_NOT_ACTIVE_FOR_USER_MSG, initiativeId),
+//                                syncTrxRequest2TransactionDtoMapper.apply(trxDTO, initiativeId,
+//                                        List.of(RewardConstants.TRX_REJECTION_REASON_NO_INITIATIVE)))))
                 )
                 .flatMap(userInitiativeCounters -> evaluator.apply(new UserInitiativeCountersWrapper(userInitiativeCounters.getEntityId(), new HashMap<>(Map.of(initiativeId, userInitiativeCounters)))))
                 .map(rewardTransaction -> mapper.apply(trxDTO.getId(), initiativeId, rewardTransaction));

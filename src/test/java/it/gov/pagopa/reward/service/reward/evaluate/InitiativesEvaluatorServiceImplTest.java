@@ -34,9 +34,9 @@ class InitiativesEvaluatorServiceImplTest {
                 .entityId("USER1")
                 .initiatives(Map.of(
                                 "INITIATIVE1",
-                                UserInitiativeCounters.builder(trx.getUserId(), InitiativeGeneralDTO.BeneficiaryTypeEnum.PF,"INITIATIVE1").exhaustedBudget(true).build(),
+                                UserInitiativeCounters.builder(trx.getUserId(), InitiativeGeneralDTO.BeneficiaryTypeEnum.PF,"INITIATIVE1").exhaustedBudget(true).beneficiaryBudgetCents(200_00L).build(),
                                 "INITIATIVE2",
-                                UserInitiativeCounters.builder(trx.getUserId(), InitiativeGeneralDTO.BeneficiaryTypeEnum.PF,"INITIATIVE2").exhaustedBudget(false).build()
+                                UserInitiativeCounters.builder(trx.getUserId(), InitiativeGeneralDTO.BeneficiaryTypeEnum.PF,"INITIATIVE2").exhaustedBudget(false).beneficiaryBudgetCents(200_00L).build()
                         )
                 )
                 .build();
