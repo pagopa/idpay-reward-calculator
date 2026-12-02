@@ -19,7 +19,6 @@ public class RewardTransactionDTOFaker {
         TransactionDroolsDTO trx = TransactionDroolsDtoFaker.mockInstance(bias);
         String initiativeId = "INITIATIVEID%d".formatted(bias);
         Reward reward = new Reward(initiativeId, "ORGID", trx.getEffectiveAmountCents() / 1000L);
-        Co
         trx.setRewards(Map.of(
                 initiativeId, reward
         ));
