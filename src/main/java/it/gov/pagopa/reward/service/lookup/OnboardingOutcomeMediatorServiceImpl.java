@@ -57,12 +57,9 @@ public class OnboardingOutcomeMediatorServiceImpl implements OnboardingOutcomeMe
                 .then();
           }
         })
-        .onErrorResume(e -> {
-          log.error(
-              "[ONBOARDING_OUTCOME] Error while creating user initiative counter for initiative {} and user {}",
-              initiativeId, userId, e);
-          return Mono.empty();
-        });
+        .doOnError(e -> log.error(
+            "[ONBOARDING_OUTCOME] Error while creating user initiative counter for initiative {} and user {}",
+            initiativeId, userId, e));
   }
 
 }

@@ -81,7 +81,8 @@ class OnboardingOutcomeMediatorServiceImplTest {
     when(rewardContextHolderService.getInitiativeConfig("I5")).thenReturn(Mono.empty());
 
     StepVerifier.create(sut.processOnboardingOutcome("I5", "U5", new BeneficiaryCounterRequestDTO(100_00L)))
-        .verifyComplete();
+        .expectError(IllegalArgumentException.class)
+        .verify();
 
     verify(countersRepository, never()).createIfNotExists(any(), any(), any(), anyLong());
   }
@@ -101,7 +102,7 @@ class OnboardingOutcomeMediatorServiceImplTest {
   }
 
   @Test
-  void shouldCompleteOnErrorWhenCreateFails() {
+  void shouldPropagateErrorWhenCreateFails() {
     InitiativeConfig cfg = InitiativeConfig.builder().beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.PF).build();
 
     when(rewardContextHolderService.getInitiativeConfig("I7")).thenReturn(Mono.just(cfg));
@@ -109,6 +110,7 @@ class OnboardingOutcomeMediatorServiceImplTest {
         .thenReturn(Mono.error(new RuntimeException("boom")));
 
     StepVerifier.create(sut.processOnboardingOutcome("I7", "U7", new BeneficiaryCounterRequestDTO(100_00L)))
-        .verifyComplete();
+        .expectError(RuntimeException.class)
+        .verify();
   }
 }
