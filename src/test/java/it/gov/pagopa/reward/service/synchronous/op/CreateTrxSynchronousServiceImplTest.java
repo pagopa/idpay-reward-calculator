@@ -195,8 +195,9 @@ class CreateTrxSynchronousServiceImplTest {
                 .thenReturn(Mono.just(Pair.of(initiativeConfig, new BaseOnboardingInfo(initiativeId, null))));
         when(userInitiativeCountersRepositoryMock.findById(anyString())).thenReturn(Mono.empty());
 
+        Mono<SynchronousTransactionResponseDTO> synchronousTransactionResponseDTOMono = service.previewTransaction(previewRequest, initiativeId);
         UserInitiativeCountersNotFoundException exception = Assertions.assertThrows(UserInitiativeCountersNotFoundException.class,
-                () -> service.previewTransaction(previewRequest, initiativeId).block());
+                synchronousTransactionResponseDTOMono::block);
 
         Assertions.assertEquals(RewardConstants.ExceptionCode.USER_COUNTERS_NOT_FOUND, exception.getCode());
         Assertions.assertEquals(String.format(RewardConstants.ExceptionMessage.USER_COUNTERS_NOT_FOUND_MSG, initiativeId), exception.getMessage());

@@ -96,9 +96,10 @@ class UserInitiativeCountersUpdateServiceImplTest {
                 .id("TRXID").build();
 
         // When & Then
+        Mono<RewardTransactionDTO> update = userInitiativeCountersUpdateService.update(wrapper, trx);
         UserInitiativeCountersNotFoundException ex = Assertions.assertThrows(
                 UserInitiativeCountersNotFoundException.class,
-                () -> userInitiativeCountersUpdateService.update(wrapper, trx).block()
+                update::block
         );
 
         Assertions.assertEquals(RewardConstants.ExceptionCode.USER_COUNTERS_NOT_FOUND, ex.getCode());
