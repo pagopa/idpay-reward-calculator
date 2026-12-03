@@ -22,7 +22,6 @@ public class RewardTransactionDTOFaker {
         trx.setRewards(Map.of(
                 initiativeId, reward
         ));
-        reward.getCounters().setInitiativeBudgetCents(200_00L);
         trx.setInitiatives(List.of(initiativeId));
         return mapper.apply(trx);
     }

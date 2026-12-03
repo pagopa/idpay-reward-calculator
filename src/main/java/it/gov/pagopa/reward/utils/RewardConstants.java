@@ -89,6 +89,7 @@ public final class RewardConstants {
         public static final String INVALID_REQUEST= "REWARD_CALCULATOR_INVALID_REQUEST";
         public static final String TRANSACTION_ALREADY_AUTHORIZED = "REWARD_CALCULATOR_TRX_ALREADY_AUTHORIZED";
         public static final String TRANSACTION_ALREADY_CANCELLED = "REWARD_CALCULATOR_TRX_ALREADY_CANCELLED";
+        public static final String USER_COUNTERS_NOT_FOUND = "REWARD_CALCULATOR_USER_COUNTERS_NOT_FOUND";
     }
 
     public static final class ExceptionMessage {
@@ -102,6 +103,7 @@ public final class RewardConstants {
         public static final String TRANSACTION_ALREADY_AUTHORIZED_MSG = "The transaction with id [%s] is already authorized";
         public static final String TRANSACTION_ALREADY_CANCELLED_MSG = "The transaction with id [%s] is already cancelled";
         public static final String TRANSACTION_PRODUCT_TYPE_NOT_VALID_MSG = "The transaction [%s] contains product type [%s], which is not valid for initiative [%s]";
+        public static final String USER_COUNTERS_NOT_FOUND_MSG = "No counters found for initiative [%s]";
 
     }
 }

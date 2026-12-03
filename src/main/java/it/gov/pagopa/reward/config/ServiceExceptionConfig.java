@@ -20,6 +20,7 @@ public class ServiceExceptionConfig {
         // ClientError
         exceptionMap.put(InvalidCounterVersionException.class, HttpStatus.PRECONDITION_FAILED);
         exceptionMap.put(TransactionAlreadyProcessedException.class, HttpStatus.PRECONDITION_FAILED);
+        exceptionMap.put(UserInitiativeCountersNotFoundException.class, HttpStatus.BAD_REQUEST);
 
         //Locked
         exceptionMap.put(PendingCounterException.class, HttpStatus.LOCKED);

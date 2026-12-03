@@ -40,7 +40,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentMatcher;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.util.Pair;
 import reactor.core.publisher.Mono;
@@ -50,6 +49,8 @@ import java.util.*;
 
 import static it.gov.pagopa.reward.utils.RewardConstants.ExceptionCode;
 import static it.gov.pagopa.reward.utils.RewardConstants.ExceptionMessage;
+import static org.mockito.Mockito.*;
+
 @ExtendWith(MockitoExtension.class)
 class CreateTrxSynchronousServiceImplTest {
 
@@ -85,7 +86,7 @@ class CreateTrxSynchronousServiceImplTest {
 
     @AfterEach
     void verifyNotMoreMockInvocations(){
-        Mockito.verifyNoMoreInteractions(
+        verifyNoMoreInteractions(
                 rewardContextHolderServiceMock,
                 onboardedInitiativesServiceMock,
                 initiativesEvaluatorFacadeServiceMock,
@@ -101,8 +102,8 @@ class CreateTrxSynchronousServiceImplTest {
         String initiativeId = "INITIATIVEID";
 
         mockRewardContextHolderService(initiativeId);
-        Mockito.when(onboardedInitiativesServiceMock.isOnboarded(Mockito.eq(previewRequest.getUserId()), Mockito.same(previewRequest.getTrxDate()),
-                Mockito.same(initiativeId))).thenReturn(Mono.empty());
+        when(onboardedInitiativesServiceMock.isOnboarded(eq(previewRequest.getUserId()), same(previewRequest.getTrxDate()),
+                same(initiativeId))).thenReturn(Mono.empty());
 
         Mono<SynchronousTransactionResponseDTO> mono = service.previewTransaction(previewRequest, initiativeId);
 
@@ -122,7 +123,7 @@ class CreateTrxSynchronousServiceImplTest {
         SynchronousTransactionRequestDTO previewRequest = SynchronousTransactionRequestDTOFaker.mockInstance(1);
         String initiativeId = "INITIATIVEID";
 
-        Mockito.when(rewardContextHolderServiceMock.getInitiativeConfig(initiativeId)).thenReturn(Mono.empty());
+        when(rewardContextHolderServiceMock.getInitiativeConfig(initiativeId)).thenReturn(Mono.empty());
 
         Mono<SynchronousTransactionResponseDTO> mono = service.previewTransaction(previewRequest, initiativeId);
         InitiativeNotFoundOrNotDiscountException resultException = Assertions.assertThrows(InitiativeNotFoundOrNotDiscountException.class, mono::block);
@@ -143,15 +144,15 @@ class CreateTrxSynchronousServiceImplTest {
 
         InitiativeConfig initiativeConfig = mockRewardContextHolderService(initiativeId);
 
-        Mockito.when(onboardedInitiativesServiceMock.isOnboarded(Mockito.eq(previewRequest.getUserId()),
-                Mockito.same(previewRequest.getTrxDate()),
-                Mockito.same(initiativeId))).thenReturn(Mono.just(Pair.of(initiativeConfig,new BaseOnboardingInfo(initiativeId, null))));
+        when(onboardedInitiativesServiceMock.isOnboarded(eq(previewRequest.getUserId()),
+                same(previewRequest.getTrxDate()),
+                same(initiativeId))).thenReturn(Mono.just(Pair.of(initiativeConfig,new BaseOnboardingInfo(initiativeId, null))));
 
         UserInitiativeCounters userInitiativeCounters = new UserInitiativeCounters();
         userInitiativeCounters.setId(UserInitiativeCounters.buildId(previewRequest.getUserId(), initiativeId));
         userInitiativeCounters.setEntityId(previewRequest.getUserId());
         userInitiativeCounters.setInitiativeId(initiativeId);
-        Mockito.when(userInitiativeCountersRepositoryMock.findById(Mockito.anyString())).thenReturn(Mono.just(userInitiativeCounters));
+        when(userInitiativeCountersRepositoryMock.findById(anyString())).thenReturn(Mono.just(userInitiativeCounters));
 
         RewardTransactionDTO rewardTransactionDTO = RewardTransactionDTOFaker.mockInstance(1);
         UserInitiativeCountersWrapper userInitiativeCountersWrapper = UserInitiativeCountersWrapper.builder()
@@ -159,7 +160,7 @@ class CreateTrxSynchronousServiceImplTest {
                 .initiatives(Map.of(initiativeId,userInitiativeCounters))
                 .build();
         Pair<UserInitiativeCountersWrapper, RewardTransactionDTO> pair = Pair.of(userInitiativeCountersWrapper, rewardTransactionDTO);
-        Mockito.when(initiativesEvaluatorFacadeServiceMock.evaluateInitiativesBudgetAndRules(Mockito.argThat(t->t.getId().equals(previewRequest.getTransactionId())), Mockito.eq(List.of(initiativeId)), Mockito.any())).thenReturn(Mono.just(pair));
+        when(initiativesEvaluatorFacadeServiceMock.evaluateInitiativesBudgetAndRules(argThat(t->t.getId().equals(previewRequest.getTransactionId())), eq(List.of(initiativeId)), any())).thenReturn(Mono.just(pair));
 
         SynchronousTransactionResponseDTO expectedResult = SynchronousTransactionResponseDTO.builder()
                 .transactionId(previewRequest.getTransactionId())
@@ -179,9 +180,9 @@ class CreateTrxSynchronousServiceImplTest {
         // Then
         Assertions.assertNotNull(result);
         Assertions.assertEquals(expectedResult, result);
-        Mockito.verify(onboardedInitiativesServiceMock, Mockito.only()).isOnboarded(Mockito.anyString(), Mockito.any(), Mockito.anyString());
-        Mockito.verify(userInitiativeCountersRepositoryMock, Mockito.only()).findById(Mockito.anyString());
-        Mockito.verify(initiativesEvaluatorFacadeServiceMock, Mockito.only()).evaluateInitiativesBudgetAndRules(Mockito.any(),Mockito.any(),Mockito.any());
+        verify(onboardedInitiativesServiceMock, only()).isOnboarded(anyString(), any(), anyString());
+        verify(userInitiativeCountersRepositoryMock, only()).findById(anyString());
+        verify(initiativesEvaluatorFacadeServiceMock, only()).evaluateInitiativesBudgetAndRules(any(), any(), any());
     }
 
     @Test
@@ -189,23 +190,20 @@ class CreateTrxSynchronousServiceImplTest {
         SynchronousTransactionRequestDTO previewRequest = SynchronousTransactionRequestDTOFaker.mockInstance(1);
         String initiativeId = "INITIATIVEID";
         InitiativeConfig initiativeConfig = mockRewardContextHolderService(initiativeId);
-        Mockito.when(onboardedInitiativesServiceMock.isOnboarded(Mockito.eq(previewRequest.getUserId()),
-                Mockito.same(previewRequest.getTrxDate()), Mockito.same(initiativeId)))
+        when(onboardedInitiativesServiceMock.isOnboarded(eq(previewRequest.getUserId()),
+                same(previewRequest.getTrxDate()), same(initiativeId)))
                 .thenReturn(Mono.just(Pair.of(initiativeConfig, new BaseOnboardingInfo(initiativeId, null))));
-        Mockito.when(userInitiativeCountersRepositoryMock.findById(Mockito.anyString())).thenReturn(Mono.empty());
+        when(userInitiativeCountersRepositoryMock.findById(anyString())).thenReturn(Mono.empty());
 
-        InitiativeNotActiveException exception = Assertions.assertThrows(InitiativeNotActiveException.class,
+        UserInitiativeCountersNotFoundException exception = Assertions.assertThrows(UserInitiativeCountersNotFoundException.class,
                 () -> service.previewTransaction(previewRequest, initiativeId).block());
 
-        Assertions.assertEquals(ExceptionCode.INITIATIVE_NOT_ACTIVE_FOR_USER, exception.getCode());
-        Assertions.assertInstanceOf(SynchronousTransactionResponseDTO.class, exception.getPayload());
-        SynchronousTransactionRequestDTO2TrxDtoOrResponseMapperTest.errorResponseCommonAssertions(
-                previewRequest, initiativeId, List.of(RewardConstants.TRX_REJECTION_REASON_NO_INITIATIVE),
-                (SynchronousTransactionResponseDTO) exception.getPayload());
-        Mockito.verify(rewardContextHolderServiceMock).getInitiativeConfig(initiativeId);
-        Mockito.verify(rewardContextHolderServiceMock).getRewardRulesKieInitiativeIds();
-        Mockito.verify(onboardedInitiativesServiceMock).isOnboarded(Mockito.anyString(), Mockito.any(), Mockito.anyString());
-        Mockito.verify(userInitiativeCountersRepositoryMock).findById(Mockito.anyString());
+        Assertions.assertEquals(RewardConstants.ExceptionCode.USER_COUNTERS_NOT_FOUND, exception.getCode());
+        Assertions.assertEquals(String.format(RewardConstants.ExceptionMessage.USER_COUNTERS_NOT_FOUND_MSG, initiativeId), exception.getMessage());
+        verify(rewardContextHolderServiceMock).getInitiativeConfig(initiativeId);
+        verify(rewardContextHolderServiceMock).getRewardRulesKieInitiativeIds();
+        verify(onboardedInitiativesServiceMock).isOnboarded(anyString(), any(), anyString());
+        verify(userInitiativeCountersRepositoryMock).findById(anyString());
     }
     @Test
     void postTransactionPreviewNotInContainer(){
@@ -218,8 +216,8 @@ class CreateTrxSynchronousServiceImplTest {
                 .initiativeRewardType(InitiativeRewardType.DISCOUNT)
                 .beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.PF)
                 .build();
-        Mockito.when(rewardContextHolderServiceMock.getInitiativeConfig(initiativeId)).thenReturn(Mono.just(initiativeConfig));
-        Mockito.when(rewardContextHolderServiceMock.getRewardRulesKieInitiativeIds()).thenReturn(Collections.emptySet());
+        when(rewardContextHolderServiceMock.getInitiativeConfig(initiativeId)).thenReturn(Mono.just(initiativeConfig));
+        when(rewardContextHolderServiceMock.getRewardRulesKieInitiativeIds()).thenReturn(Collections.emptySet());
 
         Mono<SynchronousTransactionResponseDTO> mono = service.previewTransaction(previewRequest, initiativeId);
         InitiativeNotInContainerException resultException = Assertions.assertThrows(InitiativeNotInContainerException.class, mono::block);
@@ -360,8 +358,8 @@ class CreateTrxSynchronousServiceImplTest {
                 .initiativeId(initiativeId)
                 .initiativeRewardType(InitiativeRewardType.DISCOUNT)
                 .build();
-        Mockito.when(rewardContextHolderServiceMock.getInitiativeConfig(initiativeId)).thenReturn(Mono.just(initiativeConfig));
-        Mockito.when(rewardContextHolderServiceMock.getRewardRulesKieInitiativeIds()).thenReturn(Collections.emptySet());
+        when(rewardContextHolderServiceMock.getInitiativeConfig(initiativeId)).thenReturn(Mono.just(initiativeConfig));
+        when(rewardContextHolderServiceMock.getRewardRulesKieInitiativeIds()).thenReturn(Collections.emptySet());
 
         Mono<SynchronousTransactionResponseDTO> mono = service.authorizeTransaction(authorizeRequest, initiativeId, counterVersion);
         InitiativeNotInContainerException resultException = Assertions.assertThrows(InitiativeNotInContainerException.class, mono::block);
@@ -395,7 +393,7 @@ class CreateTrxSynchronousServiceImplTest {
                         .build()));
         mockOnboardedInitiativeService(authorizeRequest, initiativeConfig);
 
-        Mockito.when(userInitiativeCountersRepositoryMock.findById(UserInitiativeCounters.buildId(authorizeRequest.getUserId(), initiativeId))).thenReturn(Mono.just(initiativeCountersMock));
+        when(userInitiativeCountersRepositoryMock.findById(UserInitiativeCounters.buildId(authorizeRequest.getUserId(), initiativeId))).thenReturn(Mono.just(initiativeCountersMock));
 
 
         // When
@@ -431,7 +429,7 @@ class CreateTrxSynchronousServiceImplTest {
 
         counter.setLastTrx(Arrays.asList(trxAlreadyProcessedMismatchOperationType, trxAlreadyProcessedMismatchTrxIdAndOperationType));
 
-        Mockito.when(userInitiativeCountersRepositoryMock.findById(UserInitiativeCounters.buildId(authorizeRequest.getUserId(), initiativeId))).thenReturn(Mono.just(counter));
+        when(userInitiativeCountersRepositoryMock.findById(UserInitiativeCounters.buildId(authorizeRequest.getUserId(), initiativeId))).thenReturn(Mono.just(counter));
 
         mockInitiativesEvaluatorFacadeService(authorizeRequest, initiativeConfig, counter, authorizeRequest.getRewardCents());
 
@@ -453,22 +451,22 @@ class CreateTrxSynchronousServiceImplTest {
                 .initiativeRewardType(InitiativeRewardType.DISCOUNT)
                 .beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.PF)
                 .build();
-        Mockito.when(rewardContextHolderServiceMock.getInitiativeConfig(initiativeId)).thenReturn(Mono.just(initiativeConfig));
-        Mockito.when(rewardContextHolderServiceMock.getRewardRulesKieInitiativeIds()).thenReturn(Set.of(initiativeId));
+        when(rewardContextHolderServiceMock.getInitiativeConfig(initiativeId)).thenReturn(Mono.just(initiativeConfig));
+        when(rewardContextHolderServiceMock.getRewardRulesKieInitiativeIds()).thenReturn(Set.of(initiativeId));
         return initiativeConfig;
     }
 
     private void mockOnboardedInitiativeService(SynchronousTransactionAuthRequestDTO authorizeRequest, InitiativeConfig initiativeConfig) {
-        Mockito.when(onboardedInitiativesServiceMock.isOnboarded(
-                        Mockito.eq(authorizeRequest.getUserId()),
-                        Mockito.same(authorizeRequest.getTrxChargeDate()),
-                        Mockito.same(initiativeConfig.getInitiativeId())))
+        when(onboardedInitiativesServiceMock.isOnboarded(
+                        eq(authorizeRequest.getUserId()),
+                        same(authorizeRequest.getTrxChargeDate()),
+                        same(initiativeConfig.getInitiativeId())))
                 .thenReturn(Mono.just(Pair.of(initiativeConfig,new BaseOnboardingInfo(initiativeConfig.getInitiativeId(), null))));
     }
 
     private UserInitiativeCounters mockUserInitiativeCountersRepositoryFind(SynchronousTransactionAuthRequestDTO authorizeRequest, String initiativeId, long counterVersion, TransactionDTO pendingTrx) {
         UserInitiativeCounters userInitiativeCounters = getInitiativeCountersMock(authorizeRequest, initiativeId, counterVersion, pendingTrx);
-        Mockito.when(userInitiativeCountersRepositoryMock.findById(userInitiativeCounters.getId())).thenReturn(Mono.just(userInitiativeCounters));
+        when(userInitiativeCountersRepositoryMock.findById(userInitiativeCounters.getId())).thenReturn(Mono.just(userInitiativeCounters));
         return userInitiativeCounters;
     }
 
@@ -488,7 +486,7 @@ class CreateTrxSynchronousServiceImplTest {
                 syncTransactionRequest.getUserId(),
                 Map.of(counter.getInitiativeId(), counter));
 
-        Mockito.when(initiativesEvaluatorFacadeServiceMock.evaluateInitiativesBudgetAndRules(
+        when(initiativesEvaluatorFacadeServiceMock.evaluateInitiativesBudgetAndRules(
                         synchronousTransactionRequestDTOt2TrxDtoOrResponseMapper.apply(syncTransactionRequest),
                         List.of(initiativeConfig.getInitiativeId()),
                         counters))
@@ -517,7 +515,7 @@ class CreateTrxSynchronousServiceImplTest {
     }
 
     private void mockUserInitiativeCountersRepositorySave(UserInitiativeCounters counter) {
-        Mockito.when(userInitiativeCountersRepositoryMock.saveIfVersionNotChanged(counter)).thenReturn(Mono.just(counter));
+        when(userInitiativeCountersRepositoryMock.saveIfVersionNotChanged(counter)).thenReturn(Mono.just(counter));
     }
 
     private void mockUserInitiativeCountersUpdateService(SynchronousTransactionRequestDTO transactionRequest, InitiativeConfig initiativeConfig, UserInitiativeCounters counter, Long reward) {
@@ -526,9 +524,9 @@ class CreateTrxSynchronousServiceImplTest {
                 transactionRequest.getUserId(),
                 Map.of(counter.getInitiativeId(), counter));
 
-        Mockito.when(userInitiativeCountersUpdateServiceMock.update(
-                        Mockito.eq(counters),
-                        Mockito.argThat(buildRewardTrxMatcher(rewardTransaction))))
+        when(userInitiativeCountersUpdateServiceMock.update(
+                        eq(counters),
+                        argThat(buildRewardTrxMatcher(rewardTransaction))))
                 .thenReturn(Mono.just(rewardTransaction));
     }
 

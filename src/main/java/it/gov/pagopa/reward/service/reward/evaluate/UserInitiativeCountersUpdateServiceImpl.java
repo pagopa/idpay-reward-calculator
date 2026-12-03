@@ -9,6 +9,7 @@ import it.gov.pagopa.reward.dto.trx.RefundInfo;
 import it.gov.pagopa.reward.dto.trx.Reward;
 import it.gov.pagopa.reward.dto.trx.RewardTransactionDTO;
 import it.gov.pagopa.reward.enums.OperationType;
+import it.gov.pagopa.reward.exception.custom.UserInitiativeCountersNotFoundException;
 import it.gov.pagopa.reward.model.counters.Counters;
 import it.gov.pagopa.reward.model.counters.UserInitiativeCounters;
 import it.gov.pagopa.reward.model.counters.UserInitiativeCountersWrapper;
@@ -85,7 +86,7 @@ public class UserInitiativeCountersUpdateServiceImpl implements UserInitiativeCo
                                         boolean justTrxCountRejection = isJustTrxCountRejection(ruleEngineResult, initiativeId);
 
                                         UserInitiativeCounters initiativeCounter = Optional.ofNullable(userInitiativeCountersWrapper.getInitiatives().get(initiativeId))
-                                                .orElseThrow(() -> new IllegalStateException("No value found for key: " + initiativeId));
+                                                .orElseThrow(() -> new UserInitiativeCountersNotFoundException(initiativeId));
 
                                         if (isRefundedReward(initiativeId, ruleEngineResult) || isRewardedInitiative(reward) || justTrxCountRejection) {
                                             evaluateInitiativeBudget(reward, initiativeConfig, initiativeCounter, ruleEngineResult);
@@ -98,7 +99,7 @@ public class UserInitiativeCountersUpdateServiceImpl implements UserInitiativeCo
                                         }
 
                                         /* set RewardCounters in RewardTransactionDTO object */
-                                        reward.setCounters(rewardCountersMapper.apply(initiativeCounter, ruleEngineResult, initiativeConfig));
+                                        reward.setCounters(rewardCountersMapper.apply(initiativeCounter, ruleEngineResult));
 
                                         if (InitiativeGeneralDTO.BeneficiaryTypeEnum.NF.equals(initiativeConfig.getBeneficiaryType())) {
                                             reward.setFamilyId(initiativeCounter.getEntityId());
@@ -118,7 +119,7 @@ public class UserInitiativeCountersUpdateServiceImpl implements UserInitiativeCo
     }
 
     private void evaluateInitiativeBudget(Reward reward, InitiativeConfig initiativeConfig, UserInitiativeCounters initiativeCounter, RewardTransactionDTO trx) {
-        Long initiativeBudgetCents = initiativeConfig.getBeneficiaryBudgetCents();
+        Long initiativeBudgetCents = initiativeCounter.getBeneficiaryBudgetCents();
         Long productTypeCapCents = resolveProductTypeCapCents(trx, initiativeConfig);
         long totalRewardCents = initiativeCounter.getTotalRewardCents();
 

@@ -14,13 +14,13 @@ import java.util.Map;
 @Service
 public class RewardCountersMapper {
 
-    public RewardCounters apply(UserInitiativeCounters userInitiativeCounters, RewardTransactionDTO ruleEngineResult, InitiativeConfig initiativeConfig) {
+    public RewardCounters apply(UserInitiativeCounters userInitiativeCounters, RewardTransactionDTO ruleEngineResult) {
         RewardCounters rewardCounters = new RewardCounters();
         rewardCounters.setVersion(userInitiativeCounters.getVersion());
         rewardCounters.setExhaustedBudget(userInitiativeCounters.isExhaustedBudget());
         rewardCounters.setTrxNumber(userInitiativeCounters.getTrxNumber());
         rewardCounters.setTotalRewardCents(userInitiativeCounters.getTotalRewardCents());
-        rewardCounters.setInitiativeBudgetCents(resolveAvailableBudgetCents(ruleEngineResult, initiativeConfig));
+        rewardCounters.setInitiativeBudgetCents(userInitiativeCounters.getBeneficiaryBudgetCents());
         rewardCounters.setTotalAmountCents(userInitiativeCounters.getTotalAmountCents());
         rewardCounters.setInitiativeBudgetCents(userInitiativeCounters.getBeneficiaryBudgetCents());
 
@@ -34,10 +34,6 @@ public class RewardCountersMapper {
     private Map<String, Counters> extractInvolved(Map<String, Counters> counters, String key) {
         Counters involvedCounter = counters.get(key);
         return involvedCounter !=null ? Map.of(key, involvedCounter) : null;
-    }
-
-    public static Long resolveAvailableBudgetCents(RewardTransactionDTO trx, InitiativeConfig initiativeConfig) {
-        return trx.getVoucherAmountCents() != null ? trx.getVoucherAmountCents() : initiativeConfig.getBeneficiaryBudgetCents();
     }
 
     public static Long resolveProductTypeCapCents(RewardTransactionDTO trx, InitiativeConfig initiativeConfig) {
