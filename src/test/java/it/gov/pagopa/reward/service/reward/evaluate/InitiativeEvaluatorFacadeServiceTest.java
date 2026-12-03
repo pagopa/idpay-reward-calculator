@@ -15,7 +15,6 @@ import it.gov.pagopa.reward.model.counters.UserInitiativeCountersWrapper;
 import it.gov.pagopa.reward.connector.repository.primary.UserInitiativeCountersRepository;
 import it.gov.pagopa.reward.service.RewardErrorNotifierService;
 import it.gov.pagopa.reward.service.reward.trx.TransactionProcessedService;
-import it.gov.pagopa.reward.service.reward.trx.TransactionProcessedServiceImpl;
 import it.gov.pagopa.reward.test.fakers.TransactionDTOFaker;
 import it.gov.pagopa.reward.utils.RewardConstants;
 import org.junit.jupiter.api.Assertions;
@@ -44,7 +43,7 @@ class InitiativeEvaluatorFacadeServiceTest {
     }
 
     @Mock
-    private TransactionProcessedService transactionProcessedService = mock(TransactionProcessedServiceImpl.class);
+    private TransactionProcessedService transactionProcessedServiceMock;
     @Mock
     private UserInitiativeCountersRepository userInitiativeCountersRepositoryMock;
     @Mock
@@ -65,7 +64,7 @@ class InitiativeEvaluatorFacadeServiceTest {
                 3, 1, userInitiativeCountersRepositoryMock,
                 initiativesEvaluatorServiceMock,
                 userInitiativeCountersUpdateServiceMock,
-                transactionProcessedService,
+                transactionProcessedServiceMock,
                 rewardTransactionMapper);
     }
 
@@ -103,7 +102,7 @@ class InitiativeEvaluatorFacadeServiceTest {
         verifyTransactionProcessedSaveCalls(trx);
         verifyUserInitiativeCounterSaveCalls(trx, trxPartialRefund, trxTotalRefund);
 
-        verifyNoMoreInteractions(transactionProcessedService, userInitiativeCountersRepositoryMock, initiativesEvaluatorServiceMock);
+        verifyNoMoreInteractions(transactionProcessedServiceMock, userInitiativeCountersRepositoryMock, initiativesEvaluatorServiceMock);
 
         verifyNoInteractions(rewardErrorNotifierServiceMock);
 
@@ -133,7 +132,7 @@ class InitiativeEvaluatorFacadeServiceTest {
                 .thenReturn(Flux.just(counter));
         when(userInitiativeCountersRepositoryMock.saveAll(Mockito.<Iterable<UserInitiativeCounters>>any()))
                 .thenReturn(Flux.empty());
-        when(transactionProcessedService.save(any()))
+        when(transactionProcessedServiceMock.save(any()))
                 .thenAnswer(i -> Mono.just(reward2ProcessedMapper.apply(i.getArgument(0))));
 
         // Drools calculates 45_00L on effective amount 90_00L
@@ -184,7 +183,7 @@ class InitiativeEvaluatorFacadeServiceTest {
     }
 
     private void mockUseCases(TransactionDTO trxPartialReverse, TransactionDTO trxTotalRefund, TransactionDTO trxTotalRefundNoCharge) {
-        when(transactionProcessedService.save(any())).thenAnswer(i -> Mono.just(reward2ProcessedMapper.apply(i.getArgument(0))));
+        when(transactionProcessedServiceMock.save(any())).thenAnswer(i -> Mono.just(reward2ProcessedMapper.apply(i.getArgument(0))));
 
         when(userInitiativeCountersRepositoryMock.findByEntityIdAndInitiativeIdIn(any(), any())).thenReturn(Flux.empty());
         when(userInitiativeCountersRepositoryMock.saveAll(Mockito.<Iterable<UserInitiativeCounters>>any())).thenReturn(Flux.empty());
@@ -236,7 +235,7 @@ class InitiativeEvaluatorFacadeServiceTest {
 
     private void verifyTransactionProcessedSaveCalls(TransactionDTO... expectedTrxs) {
         for (TransactionDTO t : expectedTrxs) {
-            verify(transactionProcessedService).save(argThat(o -> {
+            verify(transactionProcessedServiceMock).save(argThat(o -> {
                 RewardTransactionDTO arg = rewardTransactionMapper.apply(t);
                 arg.setElaborationDateTime(o.getElaborationDateTime());
                 return o.equals(arg);

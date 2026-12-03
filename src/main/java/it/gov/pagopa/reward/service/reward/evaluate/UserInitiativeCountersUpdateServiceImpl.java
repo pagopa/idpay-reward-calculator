@@ -146,9 +146,13 @@ public class UserInitiativeCountersUpdateServiceImpl implements UserInitiativeCo
         if (capCents == null) {
             return null;
         }
-        return previousRewards != null
-                ? Math.max(0L, capCents - previousRewards)
-                : capCents;
+        if (previousRewards == null || previousRewards <= 0L) {
+            return capCents;
+        }
+        if (previousRewards >= capCents) {
+            return 0L;
+        }
+        return Math.subtractExact(capCents, previousRewards);
     }
 
     private long minIfPresent(long amountCents, Long capCents) {
