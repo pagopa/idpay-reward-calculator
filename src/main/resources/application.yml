@@ -182,7 +182,7 @@ spring:
     secondary:
       enabled: ${MONGODB_SECONDARY_ENABLED:true}
       uri: ${MONGODB_URI:mongodb://localhost:27017}
-      database: ${MONGODB_SECONDARY_DBNAME:idpay-beneficiari}
+      database: ${MONGODB_SECONDARY_DBNAME:idpay2}
 
   redis:
     enabled: ${REDIS_CACHE_ENABLED:false}
