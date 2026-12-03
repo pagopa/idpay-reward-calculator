@@ -46,6 +46,28 @@ class OnboardingOutcomeCountersControllerImplTest {
   }
 
   @Test
+  void shouldReturnBadRequestWhenBudgetIsNull() {
+    webTestClient.put()
+        .uri(ONBOARDING_OUTCOME_PATH, INITIATIVE_ID, USER_ID)
+        .bodyValue(new BeneficiaryCounterRequestDTO(null))
+        .exchange()
+        .expectStatus().isBadRequest();
+
+    Mockito.verifyNoInteractions(onboardingOutcomeMediatorService);
+  }
+
+  @Test
+  void shouldReturnBadRequestWhenBudgetIsNegative() {
+    webTestClient.put()
+        .uri(ONBOARDING_OUTCOME_PATH, INITIATIVE_ID, USER_ID)
+        .bodyValue(new BeneficiaryCounterRequestDTO(-100L))
+        .exchange()
+        .expectStatus().isBadRequest();
+
+    Mockito.verifyNoInteractions(onboardingOutcomeMediatorService);
+  }
+
+  @Test
   void shouldReturnServerErrorWhenServiceFails() {
     Mockito.when(onboardingOutcomeMediatorService.processOnboardingOutcome(INITIATIVE_ID, USER_ID, COUNTER_REQUEST_DTO))
         .thenReturn(Mono.error(new RuntimeException("boom")));
