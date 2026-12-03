@@ -327,6 +327,8 @@ public class RewardRule2DroolsRuleServiceTest {
                 .rewardRule(dto.getRewardRule())
                 .initiativeRewardType(dto.getInitiativeRewardType())
                 .voucherDurationDays(dto.getGeneral().getVoucherDurationDays())
+                .dynamicVoucherEnabled(dto.getGeneral().getDynamicVoucherEnabled())
+                .authorizationExpirationMinutes(dto.getGeneral().getAuthorizationExpirationMinutes())
                 .pdfVoucherTemplate(dto.getGeneral().getPdfVoucherTemplate())
                 .pdfLogoURL(dto.getGeneral().getPdfLogoURL())
                 .build());

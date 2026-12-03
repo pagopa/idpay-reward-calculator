@@ -77,6 +77,8 @@ public final class InitiativeReward2BuildDTOFaker {
                 LocalDate.of(1970, Month.JANUARY, 1),
                 LocalDate.now(),
                 VOUCHER_DURATION_DAYS,
+                true,
+                15,
                 "TEMPLATE",
                 "LOGO_URL"
         );
@@ -143,6 +145,8 @@ public final class InitiativeReward2BuildDTOFaker {
                 LocalDate.of(1970, Month.JANUARY, 1),
                 LocalDate.now(),
                 VOUCHER_DURATION_DAYS,
+                true,
+                15,
                 "TEMPLATE",
                 "LOGO_URL"
         );

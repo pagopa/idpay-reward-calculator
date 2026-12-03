@@ -92,6 +92,12 @@ public class InitiativeGeneralDTO {
   @JsonProperty("voucherDurationDays")
   private Integer voucherDurationDays;
 
+  @JsonProperty("dynamicVoucherEnabled")
+  private Boolean dynamicVoucherEnabled;
+
+  @JsonProperty("authorizationExpirationMinutes")
+  private Integer authorizationExpirationMinutes;
+
   @JsonProperty("pdfVoucherTemplate")
   private String pdfVoucherTemplate;
 
