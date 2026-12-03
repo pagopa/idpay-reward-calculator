@@ -89,8 +89,9 @@ public class UserInitiativeCountersUpdateServiceImpl implements UserInitiativeCo
                                                 .orElseThrow(() -> new UserInitiativeCountersNotFoundException(initiativeId));
 
                                         if (isRefundedReward(initiativeId, ruleEngineResult) || isRewardedInitiative(reward) || justTrxCountRejection) {
-                                            evaluateInitiativeBudget(reward, initiativeConfig, initiativeCounter, ruleEngineResult);
                                             final Long previousRewards = ruleEngineResult.getRefundInfo() != null ? Optional.ofNullable(ruleEngineResult.getRefundInfo().getPreviousRewards().get(initiativeId)).map(RefundInfo.PreviousReward::getAccruedRewardCents).orElse(null) : null;
+                                            applyTransactionCaps(reward, initiativeConfig, ruleEngineResult, previousRewards);
+                                            evaluateInitiativeBudget(reward, initiativeCounter);
                                             initiativeCounter.setVersion(initiativeCounter.getVersion()+1L);
                                             initiativeCounter.setUpdateDate(LocalDateTime.now(ZoneOffset.UTC));
                                             updateCounters(initiativeCounter, ruleEngineResult.getOperationTypeTranscoded(), reward, previousRewards, ruleEngineResult.getAmountCents(), ruleEngineResult.getEffectiveAmountCents(), justTrxCountRejection);
@@ -118,27 +119,36 @@ public class UserInitiativeCountersUpdateServiceImpl implements UserInitiativeCo
         }
     }
 
-    private void evaluateInitiativeBudget(Reward reward, InitiativeConfig initiativeConfig, UserInitiativeCounters initiativeCounter, RewardTransactionDTO trx) {
-        Long initiativeBudgetCents = initiativeCounter.getBeneficiaryBudgetCents();
-        Long productTypeCapCents = resolveProductTypeCapCents(trx, initiativeConfig);
-        long totalRewardCents = initiativeCounter.getTotalRewardCents();
+    private void applyTransactionCaps(Reward reward, InitiativeConfig initiativeConfig, RewardTransactionDTO trx, Long previousRewards) {
+        Long productTypeCapCents = resolveResidualTransactionCap(resolveProductTypeCapCents(trx, initiativeConfig), previousRewards);
+        Long voucherAmountCents = resolveResidualTransactionCap(trx.getVoucherAmountCents(), previousRewards);
 
-        long maxApplicableRewardCents = resolveMaxApplicableRewardCents(
-                reward.getAccruedRewardCents(),
-                trx.getVoucherAmountCents(),
-                resolveRemainingInitiativeBudgetCents(initiativeBudgetCents, totalRewardCents),
-                productTypeCapCents);
+        long maxApplicableRewardCents = reward.getAccruedRewardCents();
+        maxApplicableRewardCents = minIfPresent(maxApplicableRewardCents, productTypeCapCents);
+        maxApplicableRewardCents = minIfPresent(maxApplicableRewardCents, voucherAmountCents);
 
         applyRewardCap(reward, maxApplicableRewardCents);
+    }
+
+    private void evaluateInitiativeBudget(Reward reward, UserInitiativeCounters initiativeCounter) {
+        Long initiativeBudgetCents = initiativeCounter.getBeneficiaryBudgetCents();
+        long totalRewardCents = initiativeCounter.getTotalRewardCents();
+
+        Long remainingBudgetCents = resolveRemainingInitiativeBudgetCents(initiativeBudgetCents, totalRewardCents);
+        if (remainingBudgetCents != null) {
+            applyRewardCap(reward, remainingBudgetCents);
+        }
+
         updateExhaustedBudget(initiativeCounter, initiativeBudgetCents, totalRewardCents, reward.getAccruedRewardCents());
     }
 
-    private long resolveMaxApplicableRewardCents(long accruedRewardCents, Long voucherAmountCents,
-                                                  Long remainingInitiativeBudgetCents, Long productTypeCapCents) {
-        long maxApplicableRewardCents = accruedRewardCents;
-        maxApplicableRewardCents = minIfPresent(maxApplicableRewardCents, productTypeCapCents);
-        maxApplicableRewardCents = minIfPresent(maxApplicableRewardCents, voucherAmountCents);
-        return minIfPresent(maxApplicableRewardCents, remainingInitiativeBudgetCents);
+    private Long resolveResidualTransactionCap(Long capCents, Long previousRewards) {
+        if (capCents == null) {
+            return null;
+        }
+        return previousRewards != null
+                ? Math.max(0L, capCents - previousRewards)
+                : capCents;
     }
 
     private long minIfPresent(long amountCents, Long capCents) {

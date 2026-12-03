@@ -767,6 +767,87 @@ class UserInitiativeCountersUpdateServiceImplTest {
     }
 
     @Test
+    void testRewardPartialRefundWithVoucherLimitAppliedToNetReward() {
+        // Given: purchase had 30_00L voucher, already recognized as 30_00L on charge.
+        // Partial refund arrives with uncapped Drools delta of +15_00L.
+        Reward reward1 = new Reward("INITIATIVEID1", "ORGANIZATION", 15_00L);
+        RewardTransactionDTO rewardTransactionDTO = RewardTransactionDTO.builder()
+                .userId("USERID")
+                .operationTypeTranscoded(OperationType.REFUND)
+                .trxDate(TRX_DATE.plusDays(1))
+                .trxChargeDate(TRX_DATE)
+                .amount(BigDecimal.valueOf(10))
+                .amountCents(10_00L)
+                .effectiveAmountCents(90_00L)
+                .voucherAmountCents(30_00L)
+                .rewards(Map.of("INITIATIVEID1", reward1))
+                .refundInfo(RefundInfo.builder()
+                        .previousRewards(Map.of("INITIATIVEID1", new RefundInfo.PreviousReward("INITIATIVEID1", "ORGANIZATION", 30_00L)))
+                        .build())
+                .id("TRXID")
+                .build();
+
+        UserInitiativeCounters userInitiativeCounters = createInitiativeCounter(rewardTransactionDTO.getUserId(), "INITIATIVEID1", 20L, 4000_00L, 30_00L);
+        userInitiativeCounters.setBeneficiaryBudgetCents(100_00L);
+
+        UserInitiativeCountersWrapper userInitiativeCountersWrapper = new UserInitiativeCountersWrapper(
+                "USERID",
+                new HashMap<>(Map.of(userInitiativeCounters.getInitiativeId(), userInitiativeCounters))
+        );
+
+        // When
+        userInitiativeCountersUpdateService.update(userInitiativeCountersWrapper, rewardTransactionDTO).block();
+
+        // Then: voucher was 30_00L and previousRewards was 30_00L, residual cap is 0L. Delta +15_00L is capped to 0L.
+        assertEquals(0L, reward1.getAccruedRewardCents());
+        assertTrue(reward1.isCapped());
+        checkCounters(userInitiativeCounters, 20L, 30_00L, 3990_00L);
+        assertFalse(userInitiativeCounters.isExhaustedBudget());
+        assertFalse(reward1.isCompleteRefund());
+    }
+
+    @Test
+    void testRewardPartialRefundWithProductTypeCapAppliedToNetReward() {
+        // Given: product type cap was 30_00L, already recognized as 30_00L on charge.
+        // Partial refund arrives with uncapped Drools delta of +15_00L.
+        initiativeConfig.setProductTypeBudgetCents(Map.of("DTSC", 30_00L));
+        Reward reward1 = new Reward("INITIATIVEID1", "ORGANIZATION", 15_00L);
+        RewardTransactionDTO rewardTransactionDTO = RewardTransactionDTO.builder()
+                .userId("USERID")
+                .operationTypeTranscoded(OperationType.REFUND)
+                .trxDate(TRX_DATE.plusDays(1))
+                .trxChargeDate(TRX_DATE)
+                .amount(BigDecimal.valueOf(10))
+                .amountCents(10_00L)
+                .effectiveAmountCents(90_00L)
+                .productType("DTSC")
+                .rewards(Map.of("INITIATIVEID1", reward1))
+                .refundInfo(RefundInfo.builder()
+                        .previousRewards(Map.of("INITIATIVEID1", new RefundInfo.PreviousReward("INITIATIVEID1", "ORGANIZATION", 30_00L)))
+                        .build())
+                .id("TRXID")
+                .build();
+
+        UserInitiativeCounters userInitiativeCounters = createInitiativeCounter(rewardTransactionDTO.getUserId(), "INITIATIVEID1", 20L, 4000_00L, 30_00L);
+        userInitiativeCounters.setBeneficiaryBudgetCents(100_00L);
+
+        UserInitiativeCountersWrapper userInitiativeCountersWrapper = new UserInitiativeCountersWrapper(
+                "USERID",
+                new HashMap<>(Map.of(userInitiativeCounters.getInitiativeId(), userInitiativeCounters))
+        );
+
+        // When
+        userInitiativeCountersUpdateService.update(userInitiativeCountersWrapper, rewardTransactionDTO).block();
+
+        // Then: product cap was 30_00L and previousRewards was 30_00L, residual cap is 0L. Delta +15_00L is capped to 0L.
+        assertEquals(0L, reward1.getAccruedRewardCents());
+        assertTrue(reward1.isCapped());
+        checkCounters(userInitiativeCounters, 20L, 30_00L, 3990_00L);
+        assertFalse(userInitiativeCounters.isExhaustedBudget());
+        assertFalse(reward1.isCompleteRefund());
+    }
+
+    @Test
     void testRewardTotalRefund() {
         // Given
         Reward reward1 = new Reward("INITIATIVEID1","ORGANIZATION", -1000_00L);
