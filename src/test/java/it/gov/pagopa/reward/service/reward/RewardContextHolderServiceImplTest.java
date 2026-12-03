@@ -146,6 +146,8 @@ class RewardContextHolderServiceImplTest {
                 .initiativeRewardType(InitiativeRewardType.REFUND)
                 .beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.PF)
                 .voucherDurationDays(30)
+                .dynamicVoucherEnabled(true)
+                .authorizationExpirationMinutes(15)
                 .pdfVoucherTemplate("TEMPLATE")
                 .build();
 
