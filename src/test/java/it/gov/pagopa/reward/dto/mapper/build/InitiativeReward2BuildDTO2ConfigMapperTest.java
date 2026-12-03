@@ -41,6 +41,8 @@ class InitiativeReward2BuildDTO2ConfigMapperTest {
         Assertions.assertSame(initiative.getRewardRule(), result.getRewardRule());
         Assertions.assertSame(initiative.getInitiativeRewardType(), result.getInitiativeRewardType());
         Assertions.assertEquals(InitiativeReward2BuildDTOFaker.VOUCHER_DURATION_DAYS, result.getVoucherDurationDays());
+        Assertions.assertEquals(initiative.getGeneral().getDynamicVoucherEnabled(), result.getDynamicVoucherEnabled());
+        Assertions.assertEquals(initiative.getGeneral().getAuthorizationExpirationMinutes(), result.getAuthorizationExpirationMinutes());
         Assertions.assertEquals(initiative.getGeneral().getPdfVoucherTemplate(), result.getPdfVoucherTemplate());
         Assertions.assertEquals(initiative.getGeneral().getPdfLogoURL(), result.getPdfLogoURL());
 
@@ -83,16 +85,19 @@ class InitiativeReward2BuildDTO2ConfigMapperTest {
         // Then
         Assertions.assertNull(initiative.getGeneral().getVoucherDurationDays());
         Assertions.assertNull(result.getVoucherDurationDays());
+        Assertions.assertNull(result.getDynamicVoucherEnabled());
+        Assertions.assertNull(result.getAuthorizationExpirationMinutes());
         Assertions.assertEquals(10000L, result.getBeneficiaryBudgetCents());
         Assertions.assertEquals(LocalDate.of(2026, Month.DECEMBER, 31), result.getEndDate());
     }
 
     @Test
-    void givenMessageWithVoucherDurationDays_whenDeserializeAndApply_thenVoucherDurationDaysIsMapped() {
+    void givenMessageWithVoucherConfiguration_whenDeserializeAndApply_thenVoucherConfigurationIsMapped() {
         // Given
         String payload = """
                 {"initiativeId":"INITIATIVE_ID","initiativeName":"NAME","organizationId":"ORGANIZATION_ID",
-                 "general":{"beneficiaryType":"PF","beneficiaryBudgetCents":10000,"voucherDurationDays":30},
+                 "general":{"beneficiaryType":"PF","beneficiaryBudgetCents":10000,"voucherDurationDays":30,
+                            "dynamicVoucherEnabled":true,"authorizationExpirationMinutes":15},
                  "trxRule":{}}
                 """;
 
@@ -103,6 +108,8 @@ class InitiativeReward2BuildDTO2ConfigMapperTest {
         // Then
         Assertions.assertEquals(30, initiative.getGeneral().getVoucherDurationDays());
         Assertions.assertEquals(30, result.getVoucherDurationDays());
+        Assertions.assertEquals(true, result.getDynamicVoucherEnabled());
+        Assertions.assertEquals(15, result.getAuthorizationExpirationMinutes());
     }
 
     @Test
