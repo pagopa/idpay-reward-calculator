@@ -9,7 +9,8 @@ permissions: {}
 jobs:
   notify:
     if: >-
-      github.event.comment.user.login == 'copilot-pull-request-reviewer[bot]' &&
+      (github.event.comment.user.login == 'Copilot' ||
+       github.event.comment.user.login == 'copilot-pull-request-reviewer[bot]') &&
       contains(github.event.comment.body, '][VIOLAZIONE]')
     runs-on: ubuntu-24.04
     permissions: {}
