@@ -14,4 +14,5 @@ public class BeneficiaryCounterRequestDTO {
   @NotNull
   @PositiveOrZero
   private Long beneficiaryBudgetCents;
+  private String familyId;
 }

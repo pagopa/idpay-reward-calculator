@@ -6,23 +6,22 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDateTime;
-
 import it.gov.pagopa.reward.dto.wallet.BeneficiaryCounterRequestDTO;
+import it.gov.pagopa.reward.exception.custom.FamilyIdRequiredException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import com.mongodb.client.result.UpdateResult;
 
 import it.gov.pagopa.reward.connector.repository.primary.UserInitiativeCountersRepository;
-import it.gov.pagopa.reward.connector.repository.secondary.OnboardingFamiliesRepository;
 import it.gov.pagopa.reward.dto.InitiativeConfig;
 import it.gov.pagopa.reward.dto.build.InitiativeGeneralDTO;
-import it.gov.pagopa.reward.model.OnboardingFamilies;
 import it.gov.pagopa.reward.service.reward.RewardContextHolderService;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
@@ -31,7 +30,6 @@ class OnboardingOutcomeMediatorServiceImplTest {
 
   @Mock private UserInitiativeCountersRepository countersRepository;
   @Mock private RewardContextHolderService rewardContextHolderService;
-  @Mock private OnboardingFamiliesRepository onboardingFamiliesRepository;
 
   private OnboardingOutcomeMediatorServiceImpl sut;
 
@@ -39,8 +37,7 @@ class OnboardingOutcomeMediatorServiceImplTest {
   void setUp() {
     sut = new OnboardingOutcomeMediatorServiceImpl(
         countersRepository,
-        rewardContextHolderService,
-        onboardingFamiliesRepository);
+        rewardContextHolderService);
   }
 
   @Test
@@ -51,52 +48,48 @@ class OnboardingOutcomeMediatorServiceImplTest {
     when(countersRepository.createIfNotExists("U2", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "I2", 100_00L))
         .thenReturn(Mono.just(UpdateResult.acknowledged(1, 0L, null)));
 
-    StepVerifier.create(sut.processOnboardingOutcome("I2", "U2", new BeneficiaryCounterRequestDTO(100_00L)))
+    StepVerifier.create(sut.processOnboardingOutcome("I2", "U2", new BeneficiaryCounterRequestDTO(100_00L, null)))
         .verifyComplete();
 
     verify(countersRepository).createIfNotExists("U2", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "I2", 100_00L);
   }
 
   @Test
-  void shouldCreateFamilyCounterWhenNFWithoutFamilyIdLookup() {
+  void shouldCreateFamilyCounterWhenNF() {
     InitiativeConfig cfg = InitiativeConfig.builder().beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.NF).build();
 
-    OnboardingFamilies older = OnboardingFamilies.builder().familyId("FAM_OLD").createDate(LocalDateTime.now().minusDays(2)).build();
-    OnboardingFamilies latest = OnboardingFamilies.builder().familyId("FAM_NEW").createDate(LocalDateTime.now()).build();
-
     when(rewardContextHolderService.getInitiativeConfig("I4")).thenReturn(Mono.just(cfg));
-    when(onboardingFamiliesRepository.findByMemberIdsInAndInitiativeId("U4", "I4"))
-        .thenReturn(Flux.just(older, latest));
     when(countersRepository.createIfNotExists("FAM_NEW", InitiativeGeneralDTO.BeneficiaryTypeEnum.NF, "I4", 100_00L))
         .thenReturn(Mono.just(UpdateResult.acknowledged(1, 0L, null)));
 
-    StepVerifier.create(sut.processOnboardingOutcome("I4", "U4", new BeneficiaryCounterRequestDTO(100_00L)))
+    StepVerifier.create(sut.processOnboardingOutcome("I4", "U4", new BeneficiaryCounterRequestDTO(100_00L, "FAM_NEW")))
         .verifyComplete();
 
     verify(countersRepository).createIfNotExists("FAM_NEW", InitiativeGeneralDTO.BeneficiaryTypeEnum.NF, "I4", 100_00L);
   }
 
-  @Test
-  void shouldNotCreateCounterOnMissingInitiativeConfig() {
-    when(rewardContextHolderService.getInitiativeConfig("I5")).thenReturn(Mono.empty());
+  @ParameterizedTest
+  @NullAndEmptySource
+  @ValueSource(strings = {"   "})
+  void shouldThrowFamilyIdRequiredWhenNFAndFamilyIdMissing(String familyId) {
+    InitiativeConfig cfg = InitiativeConfig.builder().beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.NF).build();
 
-    StepVerifier.create(sut.processOnboardingOutcome("I5", "U5", new BeneficiaryCounterRequestDTO(100_00L)))
-        .expectError(IllegalArgumentException.class)
+    when(rewardContextHolderService.getInitiativeConfig("I6")).thenReturn(Mono.just(cfg));
+
+    StepVerifier.create(sut.processOnboardingOutcome("I6", "U6", new BeneficiaryCounterRequestDTO(100_00L, familyId)))
+        .expectError(FamilyIdRequiredException.class)
         .verify();
 
     verify(countersRepository, never()).createIfNotExists(any(), any(), any(), anyLong());
   }
 
   @Test
-  void shouldNotCreateFamilyCounterWhenNFLookupEmpty() {
-    InitiativeConfig cfg = InitiativeConfig.builder().beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.NF).build();
+  void shouldNotCreateCounterOnMissingInitiativeConfig() {
+    when(rewardContextHolderService.getInitiativeConfig("I5")).thenReturn(Mono.empty());
 
-    when(rewardContextHolderService.getInitiativeConfig("I6")).thenReturn(Mono.just(cfg));
-    when(onboardingFamiliesRepository.findByMemberIdsInAndInitiativeId("U6", "I6"))
-        .thenReturn(Flux.empty());
-
-    StepVerifier.create(sut.processOnboardingOutcome("I6", "U6", new BeneficiaryCounterRequestDTO(100_00L)))
-        .verifyComplete();
+    StepVerifier.create(sut.processOnboardingOutcome("I5", "U5", new BeneficiaryCounterRequestDTO(100_00L, null)))
+        .expectError(IllegalArgumentException.class)
+        .verify();
 
     verify(countersRepository, never()).createIfNotExists(any(), any(), any(), anyLong());
   }
@@ -109,7 +102,7 @@ class OnboardingOutcomeMediatorServiceImplTest {
     when(countersRepository.createIfNotExists("U7", InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, "I7", 100_00L))
         .thenReturn(Mono.error(new RuntimeException("boom")));
 
-    StepVerifier.create(sut.processOnboardingOutcome("I7", "U7", new BeneficiaryCounterRequestDTO(100_00L)))
+    StepVerifier.create(sut.processOnboardingOutcome("I7", "U7", new BeneficiaryCounterRequestDTO(100_00L, null)))
         .expectError(RuntimeException.class)
         .verify();
   }

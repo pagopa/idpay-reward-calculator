@@ -24,6 +24,7 @@ class ServiceExceptionConfigTest {
         assertEquals(HttpStatus.PRECONDITION_FAILED, map.get(TransactionAlreadyProcessedException.class));
         assertEquals(HttpStatus.LOCKED, map.get(PendingCounterException.class));
         assertEquals(HttpStatus.BAD_REQUEST, map.get(UserInitiativeCountersNotFoundException.class));
+        assertEquals(HttpStatus.BAD_REQUEST, map.get(FamilyIdRequiredException.class));
     }
 
     @Test
