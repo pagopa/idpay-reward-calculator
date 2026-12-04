@@ -7,7 +7,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public interface UserInitiativeCountersAtomicOpsRepository {
-    Mono<UpdateResult> createIfNotExists(String entityId, InitiativeGeneralDTO.BeneficiaryTypeEnum entityType, String initiativeId);
+    Mono<UpdateResult> createIfNotExists(String entityId, InitiativeGeneralDTO.BeneficiaryTypeEnum entityType, String initiativeId, Long beneficiaryBudgetCents);
     Flux<UserInitiativeCounters> findByInitiativesWithBatch(String initiativeId, int batchSize);
     Mono<UserInitiativeCounters> unlockPendingTrx(String trxId);
     Mono<UserInitiativeCounters> unlockPendingTrxById(String id);

@@ -60,6 +60,7 @@ class RecoveredTrx2UserInitiativeCountersMapperTest {
         if(withPrevious) {
             previous = new UserInitiativeCounters();
             previous.setVersion(11L);
+            previous.setBeneficiaryBudgetCents(200_00L);
             previous.setExhaustedBudget(false);
             previous.setTrxNumber(3L);
             previous.setTotalRewardCents(1_00L);
@@ -73,6 +74,7 @@ class RecoveredTrx2UserInitiativeCountersMapperTest {
         Reward reward = new Reward("INITIATIVEID", "ORGANIZATIONID",10_00L);
         reward.setCounters(new RewardCounters());
         reward.getCounters().setVersion((previous!=null?previous.getVersion(): 0L)+1);
+        reward.getCounters().setInitiativeBudgetCents(200_00L);
         reward.getCounters().setExhaustedBudget(true);
         reward.getCounters().setTrxNumber((previous!=null?previous.getTrxNumber(): 0L) + 1);
         reward.getCounters().setTotalRewardCents((previous!=null?previous.getTotalRewardCents(): 0L) + 1_00L);

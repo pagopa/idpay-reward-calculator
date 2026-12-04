@@ -70,9 +70,11 @@ class RecoveryProcessedTransactionServiceTest {
         r1 = new Reward("INITIATIVEID1", "ORGANIZATIONID", 1_00L);
         r1.setCounters(new RewardCounters());
         r1.getCounters().setVersion(1L);
+        r1.getCounters().setInitiativeBudgetCents(200_00L);
         r2 = new Reward("INITIATIVEID2", "ORGANIZATIONID", 10_00L);
         r2.setCounters(new RewardCounters());
         r2.getCounters().setVersion(5L);
+        r2.getCounters().setInitiativeBudgetCents(200_00L);
 
         trxStored.setRewards(Map.of(r1.getInitiativeId(), r1, r2.getInitiativeId(), r2));
 
@@ -116,6 +118,7 @@ class RecoveryProcessedTransactionServiceTest {
         return UserInitiativeCounters.builder(trx.getUserId(), InitiativeGeneralDTO.BeneficiaryTypeEnum.PF,r2.getInitiativeId())
                 .version(expectedR2Version)
                 .updateDate(trxStored.getElaborationDateTime())
+                .beneficiaryBudgetCents(200_00L)
                 .build();
     }
 

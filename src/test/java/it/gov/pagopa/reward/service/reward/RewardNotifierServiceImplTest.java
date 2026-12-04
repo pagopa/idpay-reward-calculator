@@ -9,7 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.messaging.Message;
@@ -18,6 +17,7 @@ import reactor.core.publisher.Flux;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class RewardNotifierServiceImplTest {
@@ -27,12 +27,12 @@ class RewardNotifierServiceImplTest {
     @Mock
     private RewardErrorNotifierService rewardErrorNotifierServiceMock;
 
-    private static final int rewardNotifyMaxRetries = 3;
+    private static final int REWARD_NOTIFY_MAX_RETRIES = 3;
     private RewardNotifierService rewardNotifierService;
 
     @BeforeEach
     void setUp() {
-        rewardNotifierService = new RewardNotifierServiceImpl(rewardNotifyMaxRetries, streamBridgeMock, rewardErrorNotifierServiceMock);
+        rewardNotifierService = new RewardNotifierServiceImpl(REWARD_NOTIFY_MAX_RETRIES, streamBridgeMock, rewardErrorNotifierServiceMock);
 
     }
 
@@ -49,7 +49,7 @@ class RewardNotifierServiceImplTest {
     void testNotify() {
         RewardTransactionDTO rewardTransactionDTO = RewardTransactionDTOFaker.mockInstance(1);
 
-        Mockito.when(streamBridgeMock.send(Mockito.eq("trxProcessorOut-out-0"), Mockito.any()))
+        when(streamBridgeMock.send(eq("trxProcessorOut-out-0"), any()))
                 .thenReturn(true);
 
         boolean result = rewardNotifierService.notify(rewardTransactionDTO);
@@ -61,15 +61,15 @@ class RewardNotifierServiceImplTest {
     void notifyFallbackToErrorTopic() {
         RewardTransactionDTO rewardTransactionDTO = RewardTransactionDTOFaker.mockInstance(1);
 
-        Mockito.when(streamBridgeMock.send(Mockito.eq("trxProcessorOut-out-0"), Mockito.any()))
+        when(streamBridgeMock.send(eq("trxProcessorOut-out-0"), any()))
                 .thenReturn(false);
 
-        Mockito.when(rewardErrorNotifierServiceMock.notifyRewardedTransaction(Mockito.any(), Mockito.any(), Mockito.anyBoolean(), Mockito.any()))
+        when(rewardErrorNotifierServiceMock.notifyRewardedTransaction(any(), any(), anyBoolean(), any()))
                 .thenReturn(true);
 
         rewardNotifierService.notifyFallbackToErrorTopic(rewardTransactionDTO);
 
-        Mockito.verify(streamBridgeMock, Mockito.only()).send(Mockito.any(), Mockito.any());
+        verify(streamBridgeMock, only()).send(any(), any());
 
     }
 
@@ -77,16 +77,16 @@ class RewardNotifierServiceImplTest {
     void notifyFallbackToErrorTopicError() {
         RewardTransactionDTO rewardTransactionDTO = RewardTransactionDTOFaker.mockInstance(1);
 
-        Mockito.when(streamBridgeMock.send(Mockito.eq("trxProcessorOut-out-0"), Mockito.any()))
+        when(streamBridgeMock.send(eq("trxProcessorOut-out-0"), any()))
                 .thenReturn(false);
 
-        Mockito.when(rewardErrorNotifierServiceMock.notifyRewardedTransaction(Mockito.any(), Mockito.any(), Mockito.anyBoolean(), Mockito.any()))
+        when(rewardErrorNotifierServiceMock.notifyRewardedTransaction(any(), any(), anyBoolean(), any()))
                 .thenReturn(false);
 
         UncommittableError exceptionResult = assertThrows(UncommittableError.class, () -> rewardNotifierService.notifyFallbackToErrorTopic(rewardTransactionDTO));
 
         Assertions.assertEquals("[UNEXPECTED_TRX_PROCESSOR_ERROR] Cannot publish result neither in error topic!", exceptionResult.getMessage());
-        Mockito.verify(streamBridgeMock, Mockito.times(rewardNotifyMaxRetries+1)).send(Mockito.any(), Mockito.any());
+        verify(streamBridgeMock, times(REWARD_NOTIFY_MAX_RETRIES +1)).send(any(), any());
 
     }
 

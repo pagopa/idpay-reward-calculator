@@ -9,6 +9,7 @@ import it.gov.pagopa.reward.dto.trx.RefundInfo;
 import it.gov.pagopa.reward.dto.trx.Reward;
 import it.gov.pagopa.reward.dto.trx.RewardTransactionDTO;
 import it.gov.pagopa.reward.enums.OperationType;
+import it.gov.pagopa.reward.exception.custom.UserInitiativeCountersNotFoundException;
 import it.gov.pagopa.reward.model.counters.Counters;
 import it.gov.pagopa.reward.model.counters.UserInitiativeCounters;
 import it.gov.pagopa.reward.model.counters.UserInitiativeCountersWrapper;
@@ -28,6 +29,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static it.gov.pagopa.reward.dto.mapper.trx.RewardCountersMapper.resolveProductTypeCapCents;
 
 @Slf4j
 @Service
@@ -82,12 +85,13 @@ public class UserInitiativeCountersUpdateServiceImpl implements UserInitiativeCo
                                     .doOnNext(initiativeConfig -> {
                                         boolean justTrxCountRejection = isJustTrxCountRejection(ruleEngineResult, initiativeId);
 
-                                        UserInitiativeCounters initiativeCounter = userInitiativeCountersWrapper.getInitiatives()
-                                                .computeIfAbsent(initiativeId, k -> UserInitiativeCounters.builder(ruleEngineResult.getUserId(),initiativeConfig.getBeneficiaryType(), k).build());
+                                        UserInitiativeCounters initiativeCounter = Optional.ofNullable(userInitiativeCountersWrapper.getInitiatives().get(initiativeId))
+                                                .orElseThrow(() -> new UserInitiativeCountersNotFoundException(initiativeId));
 
                                         if (isRefundedReward(initiativeId, ruleEngineResult) || isRewardedInitiative(reward) || justTrxCountRejection) {
-                                            evaluateInitiativeBudget(reward, initiativeConfig, initiativeCounter, ruleEngineResult);
                                             final Long previousRewards = ruleEngineResult.getRefundInfo() != null ? Optional.ofNullable(ruleEngineResult.getRefundInfo().getPreviousRewards().get(initiativeId)).map(RefundInfo.PreviousReward::getAccruedRewardCents).orElse(null) : null;
+                                            applyTransactionCaps(reward, initiativeConfig, ruleEngineResult, previousRewards);
+                                            evaluateInitiativeBudget(reward, initiativeCounter);
                                             initiativeCounter.setVersion(initiativeCounter.getVersion()+1L);
                                             initiativeCounter.setUpdateDate(LocalDateTime.now(ZoneOffset.UTC));
                                             updateCounters(initiativeCounter, ruleEngineResult.getOperationTypeTranscoded(), reward, previousRewards, ruleEngineResult.getAmountCents(), ruleEngineResult.getEffectiveAmountCents(), justTrxCountRejection);
@@ -96,7 +100,7 @@ public class UserInitiativeCountersUpdateServiceImpl implements UserInitiativeCo
                                         }
 
                                         /* set RewardCounters in RewardTransactionDTO object */
-                                        reward.setCounters(rewardCountersMapper.apply(initiativeCounter, ruleEngineResult, initiativeConfig));
+                                        reward.setCounters(rewardCountersMapper.apply(initiativeCounter, ruleEngineResult));
 
                                         if (InitiativeGeneralDTO.BeneficiaryTypeEnum.NF.equals(initiativeConfig.getBeneficiaryType())) {
                                             reward.setFamilyId(initiativeCounter.getEntityId());
@@ -115,36 +119,66 @@ public class UserInitiativeCountersUpdateServiceImpl implements UserInitiativeCo
         }
     }
 
-    private void evaluateInitiativeBudget(Reward reward, InitiativeConfig initiativeConfig, UserInitiativeCounters initiativeCounter, RewardTransactionDTO trx) {
-        Long availableBudgetCents = RewardCountersMapper.resolveAvailableBudgetCents(trx, initiativeConfig);
-        Long productTypeCapCents = RewardCountersMapper.resolveProductTypeCapCents(trx, initiativeConfig);
+    private void applyTransactionCaps(Reward reward, InitiativeConfig initiativeConfig, RewardTransactionDTO trx, Long previousRewards) {
+        Long productTypeCapCents = resolveResidualTransactionCap(resolveProductTypeCapCents(trx, initiativeConfig), previousRewards);
+        Long voucherAmountCents = resolveResidualTransactionCap(trx.getVoucherAmountCents(), previousRewards);
 
-        if (productTypeCapCents != null) {
-            Long residualAvailableBudgetCents = availableBudgetCents != null
-                    ? Math.max(0L, Math.subtractExact(availableBudgetCents, initiativeCounter.getTotalRewardCents()))
-                    : null;
-            Long maxApplicableRewardCents = availableBudgetCents != null
-                    ? Math.min(residualAvailableBudgetCents, productTypeCapCents)
-                    : productTypeCapCents;
-            if (reward.getAccruedRewardCents().compareTo(maxApplicableRewardCents) > 0) {
-                reward.setCapped(true);
-                reward.setAccruedRewardCents(maxApplicableRewardCents);
-            }
-            if (reward.getAccruedRewardCents().compareTo(0L) > 0) {
-                trx.setVoucherAmountCents(initiativeCounter.getTotalRewardCents() + reward.getAccruedRewardCents());
-            }
+        long maxApplicableRewardCents = reward.getAccruedRewardCents();
+        maxApplicableRewardCents = minIfPresent(maxApplicableRewardCents, productTypeCapCents);
+        maxApplicableRewardCents = minIfPresent(maxApplicableRewardCents, voucherAmountCents);
+
+        applyRewardCap(reward, maxApplicableRewardCents);
+    }
+
+    private void evaluateInitiativeBudget(Reward reward, UserInitiativeCounters initiativeCounter) {
+        Long initiativeBudgetCents = initiativeCounter.getBeneficiaryBudgetCents();
+        long totalRewardCents = initiativeCounter.getTotalRewardCents();
+
+        Long remainingBudgetCents = resolveRemainingInitiativeBudgetCents(initiativeBudgetCents, totalRewardCents);
+        if (remainingBudgetCents != null) {
+            applyRewardCap(reward, remainingBudgetCents);
         }
 
-        Long budgetCents = RewardCountersMapper.resolveAvailableBudgetCents(trx, initiativeConfig);
-        initiativeCounter.setExhaustedBudget(budgetCents != null && ((initiativeCounter.getTotalRewardCents() + reward.getAccruedRewardCents())>=(budgetCents)));
-        if (initiativeCounter.isExhaustedBudget()) {
-            Long newAccruedRewardCents = budgetCents - (initiativeCounter.getTotalRewardCents());
-            reward.setCapped(reward.isCapped() || newAccruedRewardCents.compareTo(reward.getAccruedRewardCents()) != 0);
-            reward.setAccruedRewardCents(newAccruedRewardCents);
+        updateExhaustedBudget(initiativeCounter, initiativeBudgetCents, totalRewardCents, reward.getAccruedRewardCents());
+    }
+
+    private Long resolveResidualTransactionCap(Long capCents, Long previousRewards) {
+        if (capCents == null) {
+            return null;
+        }
+        if (previousRewards == null || previousRewards <= 0L) {
+            return capCents;
+        }
+        if (previousRewards >= capCents) {
+            return 0L;
+        }
+        return Math.subtractExact(capCents, previousRewards);
+    }
+
+    private long minIfPresent(long amountCents, Long capCents) {
+        return capCents != null ? Math.min(amountCents, capCents) : amountCents;
+    }
+
+    private Long resolveRemainingInitiativeBudgetCents(Long initiativeBudgetCents, long totalRewardCents) {
+        return initiativeBudgetCents != null
+                ? Math.max(0L, Math.subtractExact(initiativeBudgetCents, totalRewardCents))
+                : null;
+    }
+
+    private void applyRewardCap(Reward reward, long maxApplicableRewardCents) {
+        if (maxApplicableRewardCents < reward.getAccruedRewardCents()) {
+            reward.setCapped(true);
+            reward.setAccruedRewardCents(maxApplicableRewardCents);
         }
     }
 
-    // capped rewards due to reward limit could bright to refund having reward 0, but the total amount would change
+    private void updateExhaustedBudget(UserInitiativeCounters initiativeCounter, Long initiativeBudgetCents,
+                                       long totalRewardCents, long accruedRewardCents) {
+        initiativeCounter.setExhaustedBudget(initiativeBudgetCents != null &&
+                Math.addExact(totalRewardCents, accruedRewardCents) >= initiativeBudgetCents);
+    }
+
+        // capped rewards due to reward limit could bright to refund having reward 0, but the total amount would change
     private boolean isRefundedReward(String initiativeId, RewardTransactionDTO ruleEngineResult) {
         return OperationType.REFUND.equals(ruleEngineResult.getOperationTypeTranscoded()) &&
                 ruleEngineResult.getRefundInfo() != null &&
