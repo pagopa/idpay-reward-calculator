@@ -21,7 +21,7 @@ class OnboardingOutcomeCountersControllerImplTest {
     private static final String ONBOARDING_OUTCOME_PATH = "/reward/onboarding/{initiativeId}/{userId}/counters";
     private static final String INITIATIVE_ID = "INITIATIVE_ID";
     private static final String USER_ID = "USER_ID";
-    private static final BeneficiaryCounterRequestDTO COUNTER_REQUEST_DTO = new BeneficiaryCounterRequestDTO(100_00L);
+    private static final BeneficiaryCounterRequestDTO COUNTER_REQUEST_DTO = new BeneficiaryCounterRequestDTO(100_00L, null);
 
   @MockitoBean
   private OnboardingOutcomeMediatorService onboardingOutcomeMediatorService;
@@ -49,7 +49,7 @@ class OnboardingOutcomeCountersControllerImplTest {
   void shouldReturnBadRequestWhenBudgetIsNull() {
     webTestClient.put()
         .uri(ONBOARDING_OUTCOME_PATH, INITIATIVE_ID, USER_ID)
-        .bodyValue(new BeneficiaryCounterRequestDTO(null))
+        .bodyValue(new BeneficiaryCounterRequestDTO(null, null))
         .exchange()
         .expectStatus().isBadRequest();
 
@@ -60,7 +60,7 @@ class OnboardingOutcomeCountersControllerImplTest {
   void shouldReturnBadRequestWhenBudgetIsNegative() {
     webTestClient.put()
         .uri(ONBOARDING_OUTCOME_PATH, INITIATIVE_ID, USER_ID)
-        .bodyValue(new BeneficiaryCounterRequestDTO(-100L))
+        .bodyValue(new BeneficiaryCounterRequestDTO(-100L, null))
         .exchange()
         .expectStatus().isBadRequest();
 
