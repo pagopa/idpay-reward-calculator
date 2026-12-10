@@ -40,6 +40,7 @@ class RewardCountersMapperTest {
     @Test
     void testVoucherBudgetIsReturnedWhenPresent() {
         UserInitiativeCounters userInitiativeCounters = new UserInitiativeCounters();
+        userInitiativeCounters.setBeneficiaryBudgetCents(200_00L);
         userInitiativeCounters.setDailyCounters(Map.of());
         userInitiativeCounters.setWeeklyCounters(Map.of());
         userInitiativeCounters.setMonthlyCounters(Map.of());
@@ -49,12 +50,9 @@ class RewardCountersMapperTest {
         reward.setTrxChargeDate(OffsetDateTime.of(LocalDate.of(2000, Month.JULY, 20), LocalTime.NOON, ZoneOffset.UTC));
         reward.setVoucherAmountCents(50_00L);
 
-        InitiativeConfig initiative = new InitiativeConfig();
-        initiative.setBeneficiaryBudgetCents(100_00L);
+        RewardCounters result = mapper.apply(userInitiativeCounters, reward);
 
-        RewardCounters result = mapper.apply(userInitiativeCounters, reward, initiative);
-
-        Assertions.assertEquals(50_00L, result.getInitiativeBudgetCents());
+        Assertions.assertEquals(userInitiativeCounters.getBeneficiaryBudgetCents(), result.getInitiativeBudgetCents());
     }
 
     @Test
@@ -111,6 +109,7 @@ class RewardCountersMapperTest {
 
         UserInitiativeCounters userInitiativeCounters = new UserInitiativeCounters();
         userInitiativeCounters.setVersion(11L);
+        userInitiativeCounters.setBeneficiaryBudgetCents(200_00L);
         userInitiativeCounters.setExhaustedBudget(true);
         userInitiativeCounters.setTrxNumber(3L);
         userInitiativeCounters.setTotalRewardCents(1_00L);
@@ -127,13 +126,13 @@ class RewardCountersMapperTest {
         initiative.setBeneficiaryBudgetCents(10_00L);
 
         // When
-        RewardCounters result = mapper.apply(userInitiativeCounters, reward, initiative);
+        RewardCounters result = mapper.apply(userInitiativeCounters, reward);
 
         // Then
         Assertions.assertNotNull(result);
         Assertions.assertSame(userInitiativeCounters.getVersion(), result.getVersion());
 
-        Assertions.assertSame(initiative.getBeneficiaryBudgetCents(), result.getInitiativeBudgetCents());
+        Assertions.assertSame(userInitiativeCounters.getBeneficiaryBudgetCents(), result.getInitiativeBudgetCents());
         Assertions.assertSame(userInitiativeCounters.isExhaustedBudget(), result.isExhaustedBudget());
 
         Assertions.assertSame(userInitiativeCounters.getTrxNumber(), result.getTrxNumber());

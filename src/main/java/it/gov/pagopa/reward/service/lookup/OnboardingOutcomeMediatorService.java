@@ -1,5 +1,6 @@
 package it.gov.pagopa.reward.service.lookup;
 
+import it.gov.pagopa.reward.dto.wallet.BeneficiaryCounterRequestDTO;
 import reactor.core.publisher.Mono;
 
 /**
@@ -11,5 +12,5 @@ import reactor.core.publisher.Mono;
  * </ol>*/
 
 public interface OnboardingOutcomeMediatorService {
-    Mono<Void> processOnboardingOutcome(String initiativeId, String userId);
+    Mono<Void> processOnboardingOutcome(String initiativeId, String userId, BeneficiaryCounterRequestDTO countersRequest);
 }

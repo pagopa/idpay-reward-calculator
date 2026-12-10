@@ -319,6 +319,7 @@ class CancelTrxSynchronousServiceImplTest{
                 .builder(trxCancelRequest.getUserId(), InitiativeGeneralDTO.BeneficiaryTypeEnum.PF, INITIATIVEID)
                 .version(3L)
                 .updateDate(LocalDateTime.now().minusDays(10L))
+                .beneficiaryBudgetCents(100_00L)
                 .exhaustedBudget(false)
                 .trxNumber(3L)
                 .totalRewardCents(100_00L)

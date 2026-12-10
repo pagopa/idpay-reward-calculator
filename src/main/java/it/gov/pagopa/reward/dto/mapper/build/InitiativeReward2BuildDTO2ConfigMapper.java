@@ -21,6 +21,8 @@ public class InitiativeReward2BuildDTO2ConfigMapper implements Function<Initiati
         out.setStartDate(initiativeReward2BuildDTO.getGeneral()!=null?initiativeReward2BuildDTO.getGeneral().getStartDate():null);
         out.setEndDate(initiativeReward2BuildDTO.getGeneral()!=null?initiativeReward2BuildDTO.getGeneral().getEndDate():null);
         out.setVoucherDurationDays(initiativeReward2BuildDTO.getGeneral()!=null?initiativeReward2BuildDTO.getGeneral().getVoucherDurationDays():null);
+        out.setDynamicVoucherEnabled(initiativeReward2BuildDTO.getGeneral().getDynamicVoucherEnabled());
+        out.setAuthorizationExpirationMinutes(initiativeReward2BuildDTO.getGeneral().getAuthorizationExpirationMinutes());
         out.setTrxRule(initiativeReward2BuildDTO.getTrxRule());
         out.setRewardRule(initiativeReward2BuildDTO.getRewardRule());
         out.setInitiativeRewardType(initiativeReward2BuildDTO.getInitiativeRewardType());

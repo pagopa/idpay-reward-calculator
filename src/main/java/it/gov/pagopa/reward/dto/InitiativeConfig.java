@@ -34,6 +34,8 @@ public class InitiativeConfig {
     private InitiativeRewardType initiativeRewardType;
     private InitiativeGeneralDTO.BeneficiaryTypeEnum beneficiaryType;
     private Integer voucherDurationDays;
+    private Boolean dynamicVoucherEnabled;
+    private Integer authorizationExpirationMinutes;
     private String pdfVoucherTemplate;
     private String pdfLogoURL;
 

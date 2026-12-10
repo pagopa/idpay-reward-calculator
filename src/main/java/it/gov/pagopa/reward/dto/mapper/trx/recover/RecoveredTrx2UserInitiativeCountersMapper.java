@@ -21,7 +21,7 @@ public class RecoveredTrx2UserInitiativeCountersMapper {
                 .trxNumber(r.getCounters().getTrxNumber())
                 .totalRewardCents(r.getCounters().getTotalRewardCents())
                 .totalAmountCents(r.getCounters().getTotalAmountCents())
-
+                .beneficiaryBudgetCents(r.getCounters().getInitiativeBudgetCents())
                 .dailyCounters(applyDelta(previous != null? previous.getDailyCounters() : new HashMap<>(), r.getCounters().getDailyCounters()))
                 .weeklyCounters(applyDelta(previous != null? previous.getWeeklyCounters() : new HashMap<>(), r.getCounters().getWeeklyCounters()))
                 .monthlyCounters(applyDelta(previous != null? previous.getMonthlyCounters() : new HashMap<>(), r.getCounters().getMonthlyCounters()))

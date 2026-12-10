@@ -51,6 +51,7 @@ class RewardTrxSynchronousApiControllerImplTest {
         Reward reward = new Reward();
         reward.setCounters(new RewardCounters());
         reward.getCounters().setVersion(5);
+        reward.getCounters().setInitiativeBudgetCents(200_00L);
         SynchronousTransactionRequestDTO request = SynchronousTransactionRequestDTOFaker.mockInstance(1);
         SynchronousTransactionResponseDTO response = SynchronousTransactionResponseDTO.builder()
                 .initiativeId(initiativeId)

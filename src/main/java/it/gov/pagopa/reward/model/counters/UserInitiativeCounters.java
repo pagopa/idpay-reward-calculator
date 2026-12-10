@@ -39,6 +39,8 @@ public class UserInitiativeCounters extends Counters {
     private InitiativeGeneralDTO.BeneficiaryTypeEnum entityType;
     @NonNull
     private String initiativeId;
+    @NonNull
+    private Long beneficiaryBudgetCents;
 
     private LocalDateTime updateDate;
     private TransactionDTO pendingTrx;
