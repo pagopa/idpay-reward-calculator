@@ -30,6 +30,7 @@ public class InitiativeReward2BuildDTO2ConfigMapper implements Function<Initiati
         setPeriodicalInfo(initiativeReward2BuildDTO, out);
         out.setPdfVoucherTemplate(initiativeReward2BuildDTO.getGeneral()!=null?initiativeReward2BuildDTO.getGeneral().getPdfVoucherTemplate():null);
         out.setPdfLogoURL(initiativeReward2BuildDTO.getGeneral()!=null?initiativeReward2BuildDTO.getGeneral().getPdfLogoURL():null);
+        out.setMaxTrx(initiativeReward2BuildDTO.getGeneral()!=null?initiativeReward2BuildDTO.getGeneral().getMaxTrx():null);
         return out;
     }
 

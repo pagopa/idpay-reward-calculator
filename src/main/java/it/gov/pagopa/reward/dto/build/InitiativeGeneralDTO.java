@@ -104,4 +104,7 @@ public class InitiativeGeneralDTO {
   @JsonProperty("pdfLogoURL")
   private String pdfLogoURL;
 
+  @JsonProperty("maxTrx")
+  private Long maxTrx;
+
 }

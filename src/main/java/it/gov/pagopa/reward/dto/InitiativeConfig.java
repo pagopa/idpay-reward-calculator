@@ -38,5 +38,6 @@ public class InitiativeConfig {
     private Integer authorizationExpirationMinutes;
     private String pdfVoucherTemplate;
     private String pdfLogoURL;
+    private Long maxTrx;
 
 }

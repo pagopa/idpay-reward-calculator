@@ -45,6 +45,7 @@ class InitiativeReward2BuildDTO2ConfigMapperTest {
         Assertions.assertEquals(initiative.getGeneral().getAuthorizationExpirationMinutes(), result.getAuthorizationExpirationMinutes());
         Assertions.assertEquals(initiative.getGeneral().getPdfVoucherTemplate(), result.getPdfVoucherTemplate());
         Assertions.assertEquals(initiative.getGeneral().getPdfLogoURL(), result.getPdfLogoURL());
+        Assertions.assertEquals(InitiativeReward2BuildDTOFaker.MAX_TRX, result.getMaxTrx());
 
         TestUtils.checkNotNullFields(result, "productTypeBudgetCents");
 
@@ -110,6 +111,24 @@ class InitiativeReward2BuildDTO2ConfigMapperTest {
         Assertions.assertEquals(30, result.getVoucherDurationDays());
         Assertions.assertEquals(true, result.getDynamicVoucherEnabled());
         Assertions.assertEquals(15, result.getAuthorizationExpirationMinutes());
+        Assertions.assertNull(result.getMaxTrx());
+    }
+
+    @Test
+    void givenMessageWithMaxTrx_whenDeserializeAndApply_thenMaxTrxIsMapped() {
+        // Given
+        String payload = """
+                {"initiativeId":"INITIATIVE_ID","initiativeName":"NAME","organizationId":"ORGANIZATION_ID",
+                 "general":{"beneficiaryType":"PF","beneficiaryBudgetCents":10000,"maxTrx":1},
+                 "trxRule":{}}
+                """;
+
+        // When
+        InitiativeReward2BuildDTO initiative = TestUtils.objectMapper.readValue(payload, InitiativeReward2BuildDTO.class);
+        InitiativeConfig result = new InitiativeReward2BuildDTO2ConfigMapper().apply(initiative);
+
+        // Then
+        Assertions.assertEquals(1L, result.getMaxTrx());
     }
 
     @Test

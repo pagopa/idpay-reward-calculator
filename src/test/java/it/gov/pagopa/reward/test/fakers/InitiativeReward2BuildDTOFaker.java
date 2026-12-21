@@ -25,6 +25,8 @@ import java.util.Set;
 public final class InitiativeReward2BuildDTOFaker {
     private InitiativeReward2BuildDTOFaker(){}
 
+    public static final Long MAX_TRX = 5L;
+
     public static final Integer VOUCHER_DURATION_DAYS = 30;
 
     private static final Random randomGenerator = new Random();
@@ -80,7 +82,8 @@ public final class InitiativeReward2BuildDTOFaker {
                 true,
                 15,
                 "TEMPLATE",
-                "LOGO_URL"
+                "LOGO_URL",
+                MAX_TRX
         );
         out.general(initiativeGeneral);
 
@@ -148,7 +151,8 @@ public final class InitiativeReward2BuildDTOFaker {
                 true,
                 15,
                 "TEMPLATE",
-                "LOGO_URL"
+                "LOGO_URL",
+                MAX_TRX
         );
         out.setGeneral(initiativeGeneral);
 

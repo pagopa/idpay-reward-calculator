@@ -149,6 +149,7 @@ class RewardContextHolderServiceImplTest {
                 .dynamicVoucherEnabled(true)
                 .authorizationExpirationMinutes(15)
                 .pdfVoucherTemplate("TEMPLATE")
+                .maxTrx(5L)
                 .build();
 
 
