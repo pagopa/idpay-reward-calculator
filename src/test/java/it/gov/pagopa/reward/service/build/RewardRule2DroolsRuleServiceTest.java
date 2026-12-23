@@ -331,7 +331,6 @@ public class RewardRule2DroolsRuleServiceTest {
                 .authorizationExpirationMinutes(dto.getGeneral().getAuthorizationExpirationMinutes())
                 .pdfVoucherTemplate(dto.getGeneral().getPdfVoucherTemplate())
                 .pdfLogoURL(dto.getGeneral().getPdfLogoURL())
-                .maxTrx(dto.getGeneral().getMaxTrx())
                 .build());
 
         expected.setRuleVersion("20230404");
