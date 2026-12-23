@@ -147,6 +147,7 @@ class RewardContextHolderServiceImplTest {
                 .beneficiaryType(InitiativeGeneralDTO.BeneficiaryTypeEnum.PF)
                 .voucherDurationDays(30)
                 .dynamicVoucherEnabled(true)
+                .extendedVoucherEnabled(true)
                 .authorizationExpirationMinutes(15)
                 .pdfVoucherTemplate("TEMPLATE")
                 .build();
