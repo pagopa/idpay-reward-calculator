@@ -45,7 +45,15 @@
         <appender-ref ref="STDOUT"/>
     </appender>
 
-    <if condition='"TRUE".equalsIgnoreCase("${ENABLE_FILE_APPENDER}")'>
+    <!-- Janino-based conditional (<if condition="...">) was removed in Logback 1.5.37/1.6.x
+         (Spring Boot 4.2 no longer manages Janino either): migrated to the type-safe
+         <condition> element (Logback >= 1.5.20). Note: the comparison is now case-sensitive
+         (the old Janino expression used equalsIgnoreCase). -->
+    <condition class="ch.qos.logback.core.boolex.PropertyEqualityCondition">
+        <key>ENABLE_FILE_APPENDER</key>
+        <value>TRUE</value>
+    </condition>
+    <if>
         <then>
             <property name="LOG_FILE"
                       value="${LOG_FILE:-${LOG_PATH:-${LOG_TEMP:-${java.io.tmpdir:-/tmp}}}/spring.log}"/>

@@ -1,7 +1,7 @@
 package it.gov.pagopa.reward.dto.trx;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import it.gov.pagopa.common.utils.CommonConstants;
 import it.gov.pagopa.reward.enums.OperationType;
 import it.gov.pagopa.common.utils.json.BigDecimalScale2Deserializer;

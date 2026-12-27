@@ -1,6 +1,5 @@
 package it.gov.pagopa.reward.dto.rule.trx;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import it.gov.pagopa.common.utils.TestUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -13,13 +12,13 @@ import java.util.TreeSet;
 
 class InitiativeTrxConditionsTest {
 
-    private void testDeserialization(String content, InitiativeTrxConditions expected) throws JsonProcessingException {
+    private void testDeserialization(String content, InitiativeTrxConditions expected) {
         Assertions.assertEquals(expected, TestUtils.objectMapper.readValue(content, InitiativeTrxConditions.class));
         Assertions.assertEquals(content.trim(), TestUtils.objectMapper.writeValueAsString(expected));
     }
 
     @Test
-    void test() throws JsonProcessingException {
+    void test() {
         String content = """
                 {"daysOfWeek":%s,"threshold":%s,"mccFilter":%s,"trxCount":%s,"rewardLimits":%s}
                 """.formatted(
