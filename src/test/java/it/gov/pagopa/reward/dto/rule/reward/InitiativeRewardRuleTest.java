@@ -1,6 +1,5 @@
 package it.gov.pagopa.reward.dto.rule.reward;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import it.gov.pagopa.reward.enums.RewardValueType;
 import it.gov.pagopa.common.utils.TestUtils;
 import org.junit.jupiter.api.Assertions;
@@ -12,14 +11,14 @@ import java.util.List;
 
 class InitiativeRewardRuleTest {
 
-    private void testDeserialization(String content, InitiativeRewardRule expected) throws JsonProcessingException {
+    private void testDeserialization(String content, InitiativeRewardRule expected) {
         content = content.replaceAll("(\"rewardValue\":[0-9.]+)}", "$1,\"rewardValueType\":\"PERCENTAGE\"}");
         Assertions.assertEquals(expected, TestUtils.objectMapper.readValue(content, InitiativeRewardRule.class));
         Assertions.assertEquals(content.trim(), TestUtils.objectMapper.writeValueAsString(expected));
     }
 
     @Test
-    void testRewardGroups() throws JsonProcessingException {
+    void testRewardGroups() {
         String content = """
                 {"_type":"rewardGroups","rewardGroups":[{"fromCents":0,"toCents":200,"rewardValue":10},{"fromCents":300,"toCents":455,"rewardValue":12.5,"rewardValueType":"PERCENTAGE"},{"fromCents":500,"toCents":789,"rewardValue":350,"rewardValueType":"ABSOLUTE"}]}
                 """;
@@ -51,7 +50,7 @@ class InitiativeRewardRuleTest {
     }
 
     @Test
-    void testRewardValue() throws JsonProcessingException {
+    void testRewardValue() {
         String content = """
                 {"_type":"rewardValue","rewardValue":10.00}
                 """;
