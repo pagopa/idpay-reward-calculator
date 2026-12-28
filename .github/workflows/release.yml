@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout code
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref_name }}
 
@@ -31,7 +31,7 @@ jobs:
     needs: checkout
     steps:
       - name: 🚀 release + docker
-        # https://github.com/pagopa/github-actions-template/releases/tag/v2.1.1
-        uses: pagopa/github-actions-template/payments-flow-release@e67e0ec4bb01d6cb5065e311ba0e1c92c49966a7
+        # https://github.com/pagopa/github-actions-template/releases/tag/v2.8.3
+        uses: pagopa/github-actions-template/payments-flow-release@3289a075b9a681b5e0873088554ae77ae3fffe1b # v2.8.3
         with:
           current_branch: ${{ github.ref_name }}

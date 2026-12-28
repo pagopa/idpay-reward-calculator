@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout code
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CURRENT_BRANCH }}
 
@@ -52,13 +52,13 @@ jobs:
     if: ${{ github.event_name == 'push' || github.event.inputs.docker_build_enabled == 'true' }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.CURRENT_BRANCH }}
 
       - name: Run Snapshot Docker Build/Push
-        # https://github.com/pagopa/github-actions-template/releases/tag/v2.0.0
-        uses: pagopa/github-actions-template/payments-flow-docker-snapshot@b825ee193430395706a4a7e580b8435bdded0227
+        # https://github.com/pagopa/github-actions-template/releases/tag/v2.8.3
+        uses: pagopa/github-actions-template/payments-flow-docker-snapshot@3289a075b9a681b5e0873088554ae77ae3fffe1b # v2.8.3
         with:
           current_branch: ${{ github.ref_name }}
 
@@ -72,8 +72,8 @@ jobs:
       github.event.inputs.azdo_trigger_enabled == 'true'
     steps:
       - name: Trigger Azure DevOps Pipeline
-        # https://github.com/pagopa/github-actions-template/releases/tag/v2.1.0
-        uses: pagopa/github-actions-template/azure-devops-trigger-pipeline@cad30356d9046af6e7b0cee43db4cf919cc408f9
+        # https://github.com/pagopa/github-actions-template/releases/tag/v2.8.3
+        uses: pagopa/github-actions-template/azure-devops-trigger-pipeline@3289a075b9a681b5e0873088554ae77ae3fffe1b # v2.8.3
         with:
           enable_azure_devops_step: 'true'
           azure_devops_project_url: 'https://dev.azure.com/pagopaspa/idpay-itn-projects'
